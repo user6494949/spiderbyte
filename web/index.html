@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spiderbyte</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--c:#2ee6d6;--bg:#05080f;--ink:#eaf6ff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+#home{min-height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(24px,6vw,80px);
+  background:radial-gradient(120% 80% at 80% 10%,#3a1f4a 0%,#0b1226 45%,var(--bg) 80%)}
+h1{font:700 clamp(56px,11vw,140px)/.95 "Chakra Petch",sans-serif;margin:0;color:#fff;text-shadow:0 0 40px rgba(46,230,214,.35)}
+h1 span{color:var(--c)}
+p{max-width:560px;opacity:.9}
+.modes{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0}
+.mode{border:2px solid rgba(46,230,214,.4);border-radius:10px;padding:14px 18px;min-width:220px;cursor:pointer;background:rgba(5,8,15,.5);color:var(--ink);text-align:left;font:inherit}
+.mode[aria-pressed=true]{border-color:var(--c);box-shadow:0 0 0 1px var(--c) inset}
+.mode b{display:block;font-family:"Chakra Petch";font-size:18px}
+.mode small{opacity:.75}
+#play{font:700 20px "Chakra Petch";background:var(--c);color:#04121a;border:0;border-radius:8px;padding:16px 40px;cursor:pointer;min-height:52px}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#stage{position:fixed;inset:0;display:none;background:#000}
+#stage iframe{border:0;width:100%;height:100%}
+#back{position:fixed;top:12px;left:12px;z-index:2;background:rgba(0,0,0,.6);color:#fff;border:1px solid #fff4;border-radius:6px;padding:8px 14px;cursor:pointer;display:none}
+</style>
+</head>
+<body>
+<section id="home">
+  <h1>SPIDER<span>BYTE</span></h1>
+  <p>Don is fifteen, good with code and better at hiding it. Tonight a hacker crew called Wraithline makes its first move on New Harbor. The game runs on our servers in Unreal Engine 5 and streams to your browser, so it plays at full quality on any laptop.</p>
+  <div class="modes" role="group" aria-label="Stream mode">
+    <button class="mode" data-mode="full" aria-pressed="true"><b>Full quality</b><small>1080p · 60 fps · wired or fast Wi-Fi</small></button>
+    <button class="mode" data-mode="neo" aria-pressed="false"><b>MacBook Neo</b><small>Matched to the Neo's display · 60 fps · lower bandwidth, longer battery</small></button>
+  </div>
+  <div><button id="play">Play</button></div>
+</section>
+<div id="stage"><iframe id="frame" allow="autoplay; fullscreen; gamepad; pointer-lock" title="Spiderbyte stream"></iframe></div>
+<button id="back">Exit</button>
+<script>
+{
+// URL of the Pixel Streaming frontend served by the signalling server (see docs/WEBSITE.md).
+const STREAM_URL = '/player.html';
+const MODES = {
+  // Frontend URL flags from Epic's Pixel Streaming Infrastructure; check its docs for your version.
+  full: {AutoConnect:'true', AutoPlayVideo:'true', MatchViewportRes:'true', WebRTCMaxBitrate:'40000', WebRTCFPS:'60'},
+  neo:  {AutoConnect:'true', AutoPlayVideo:'true', MatchViewportRes:'true', WebRTCMaxBitrate:'15000', WebRTCFPS:'60'}
+};
+const isNeoLike = /Macintosh/.test(navigator.userAgent) && (navigator.deviceMemory||8) <= 8;
+let mode = isNeoLike ? 'neo' : 'full';
+const btns = document.querySelectorAll('.mode');
+const sync = () => btns.forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode));
+btns.forEach(b => b.addEventListener('click', () => { mode = b.dataset.mode; sync(); }));
+sync();
+document.getElementById('play').addEventListener('click', () => {
+  document.getElementById('frame').src = STREAM_URL + '?' + new URLSearchParams(MODES[mode]);
+  document.getElementById('home').style.display = 'none';
+  document.getElementById('stage').style.display = 'block';
+  document.getElementById('back').style.display = 'block';
+  document.documentElement.requestFullscreen?.().catch(() => {});
+});
+document.getElementById('back').addEventListener('click', () => {
+  document.getElementById('frame').src = 'about:blank';
+  document.getElementById('home').style.display = '';
+  document.getElementById('stage').style.display = 'none';
+  document.getElementById('back').style.display = 'none';
+});
+}
+</script>
+</body>
+</html>
