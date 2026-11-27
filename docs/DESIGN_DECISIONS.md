@@ -22,3 +22,20 @@ New Harbor is a made-up city that blends both:
 
 ## 4. First feature after the core game runs: Pear Phone
 See `PEAR_PHONE.md`.
+
+## 5. Powers: suit tech only
+Don is an ordinary teenager. Every ability comes from Ms. Okafor's suit and the byte-line wrist launchers. If the suit is damaged, drained or taken away, Don is vulnerable, and the story should use this (for example, a blackout that drains the suit, or a mission with only the homemade mask and spare launchers).
+
+## 6. Rating: 16+ language
+- Stronger swearing and cruder banter are allowed, as in British teen comedy.
+- Hard rule: because the main characters are 14–16, there is **no sexual content involving them**, not even as a joke. Crude humour sticks to embarrassment, bodily mishaps, mates winding each other up, school and family chaos.
+- No slurs. Insults are about being a muppet, not about who someone is.
+- Mum, Theo, Ms. Okafor and Lina's scenes stay mostly clean; the swearing lives mainly in Don and Kieran's banter and in panicked moments.
+
+## 7. Scope: start small
+Make Chapter 1 as good as possible first (look, feel, swinging, combat, story, voice). Decide the full game's size after that.
+
+## 8. Time and weather: both
+- Story missions have a set time and weather, chosen for the scene (Chapter 1: sunset into night).
+- Free roam runs a full day-night cycle with weather: clear, overcast, rain, fog, wet-road reflections at night.
+- MacBook Neo mode: weather and cloud quality scale down; the cycle stays on.
