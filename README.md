@@ -15,7 +15,7 @@ Spiderbyte is an original open-world action game. **Don**, a 15-year-old coder, 
 The code was written for **UE 5.6** but has **not been compiled or played**: Unreal can't run in the environment it was written in. Expect a few small compile fixes on the first build, especially on a newer engine version.
 
 ## Setup (Windows PC with an NVIDIA RTX GPU recommended; Apple-silicon Mac works)
-1. Install **Unreal Engine 5.6+** from the Epic Games Launcher (on Mac you also need Xcode; on Windows, Visual Studio 2022 with "Game development with C++").
+1. Install **Unreal Engine 5.8** from the Epic Games Launcher (on Mac you also need Xcode; on Windows, Visual Studio 2022 with "Game development with C++").
 2. Get the free **City Sample** project from Fab and create a project from it. It's a large download (around 100 GB once built).
 3. Add the free assets:
    * **MetaHuman Creator**: build Don using `docs/DON_METAHUMAN.md`, then add him to the City Sample project through Quixel Bridge / Fab.
