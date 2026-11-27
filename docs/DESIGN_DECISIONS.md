@@ -39,3 +39,20 @@ Make Chapter 1 as good as possible first (look, feel, swinging, combat, story, v
 - Story missions have a set time and weather, chosen for the scene (Chapter 1: sunset into night).
 - Free roam runs a full day-night cycle with weather: clear, overcast, rain, fog, wet-road reflections at night.
 - MacBook Neo mode: weather and cloud quality scale down; the cycle stays on.
+
+## 9. Accent: South London
+Don, Theo, Mum and Kieran are South Londoners: fast, sharp, slang-heavy, believable (not a cartoon version). Voice design prompts should say "South London accent". Ms. Okafor keeps her Nigerian-British accent (also London-based).
+
+## 10. Kieran finds out later, by accident
+For most of the early story Don invents terrible excuses. Mid-story, Kieran stumbles on the truth (to be written), then becomes Don's chaotic "guy in the chair" over the Pear Phone: helpful, badly informed, extremely excited.
+
+## 11. Stealth: player's choice
+Most combat encounters can start quietly or loudly. Quiet tools: perching on high points, byte-line takedowns from above, stun-tying drones, distractions. Being spotted switches the fight to full action without failing the mission.
+
+## 12. Music: nostalgic 2000s South London sound
+The goal is the feeling of 2000s South London: grime, UK garage, early dubstep and pirate-radio energy.
+- **Real tracks from that era are copyrighted.** Putting them in the game needs a sync licence from the label and the publisher for every song. That's usually expensive, and it's essential if the game is ever shared, streamed or sold. Many artists from that scene are independent, so it's sometimes possible to license from them directly.
+- **Plan:**
+  1. Main score and free-roam music: original tracks made in that 2000s style (commissioned from UK producers, or royalty-free grime/UKG packs with a licence for games). No licensing risk.
+  2. Pear Phone radio: an in-game pirate radio station ("the Line FM"). Fill it with original tracks first, and add licensed real tracks later if licences are secured.
+  3. Never include real songs, samples or lyrics without a licence.
