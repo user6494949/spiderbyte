@@ -1,0 +1,872 @@
+[
+ {
+  "name": "Ms_Okafor",
+  "gender": 0.0,
+  "age": 0.68,
+  "weight": 0.55,
+  "muscle": 0.45,
+  "height": 0.55,
+  "race": {
+   "african": 0.95,
+   "caucasian": 0.03,
+   "asian": 0.02
+  },
+  "skin": "middleage_african_female",
+  "hair": "elvs_reverse_french_braid_bun",
+  "clothes": [
+   "female_elegantsuit01",
+   "shoes03"
+  ],
+  "iris": [
+   0.05,
+   0.03,
+   0.015
+  ],
+  "brows": "eyebrow006",
+  "face": {
+   "head-oval": 0.2
+  }
+ },
+ {
+  "name": "Theo",
+  "gender": 1.0,
+  "age": 0.46,
+  "weight": 0.5,
+  "muscle": 0.5,
+  "height": 0.55,
+  "race": {
+   "caucasian": 0.95,
+   "african": 0.02,
+   "asian": 0.03
+  },
+  "skin": "young_caucasian_male",
+  "hair": "short02",
+  "hair_tint": [
+   0.3,
+   0.2,
+   0.14
+  ],
+  "clothes": [
+   "male_casualsuit04",
+   "shoes06"
+  ],
+  "iris": [
+   0.085,
+   0.042,
+   0.016
+  ],
+  "brows": "eyebrow009",
+  "face": {
+   "chin-bones-decr-incr": 0.3
+  }
+ },
+ {
+  "name": "Kieran",
+  "gender": 1.0,
+  "age": 0.3,
+  "weight": 0.47,
+  "muscle": 0.45,
+  "height": 0.5,
+  "race": {
+   "caucasian": 0.7,
+   "african": 0.25,
+   "asian": 0.05
+  },
+  "skin": "young_caucasian_male2",
+  "hair": "cortu_short_messy_hair",
+  "hair_tint": [
+   0.45,
+   0.32,
+   0.2
+  ],
+  "clothes": [
+   "male_casualsuit02",
+   "shoes05"
+  ],
+  "iris": [
+   0.15,
+   0.25,
+   0.12
+  ],
+  "brows": "eyebrow004",
+  "face": {
+   "mouth-angles-down-up": 0.6,
+   "nose-scale-horiz-decr-incr": 0.15
+  }
+ },
+ {
+  "name": "Mum",
+  "gender": 0.0,
+  "age": 0.62,
+  "weight": 0.55,
+  "muscle": 0.4,
+  "height": 0.45,
+  "race": {
+   "caucasian": 0.95,
+   "african": 0.02,
+   "asian": 0.03
+  },
+  "skin": "middleage_caucasian_female",
+  "hair": "bob02",
+  "hair_tint": [
+   0.35,
+   0.24,
+   0.16
+  ],
+  "clothes": [
+   "female_casualsuit01",
+   "shoes02"
+  ],
+  "iris": [
+   0.085,
+   0.042,
+   0.016
+  ],
+  "brows": "eyebrow007"
+ },
+ {
+  "name": "Lina",
+  "gender": 0.0,
+  "age": 0.17,
+  "weight": 0.45,
+  "muscle": 0.4,
+  "height": 0.45,
+  "race": {
+   "asian": 0.4,
+   "caucasian": 0.2,
+   "african": 0.4
+  },
+  "skin": "young_african_female",
+  "hair": "braid01",
+  "clothes": [
+   "female_casualsuit02",
+   "shoes05"
+  ],
+  "iris": [
+   0.05,
+   0.03,
+   0.015
+  ],
+  "brows": "eyebrow001"
+ },
+ {
+  "name": "NPC_00",
+  "gender": 1.0,
+  "age": 0.931,
+  "weight": 0.42,
+  "muscle": 0.5,
+  "height": 0.57,
+  "race": {
+   "caucasian": 0.02,
+   "african": 0.02,
+   "asian": 0.96
+  },
+  "skin": "old_asian_male",
+  "hair": "short02",
+  "hair_tint": [
+   0.5,
+   0.5,
+   0.5
+  ],
+  "clothes": [
+   "male_elegantsuit01",
+   "shoes03"
+  ],
+  "brows": "eyebrow003",
+  "iris": [
+   0.05,
+   0.03,
+   0.015
+  ]
+ },
+ {
+  "name": "NPC_01",
+  "gender": 0.0,
+  "age": 0.434,
+  "weight": 0.68,
+  "muscle": 0.37,
+  "height": 0.36,
+  "race": {
+   "caucasian": 0.02,
+   "african": 0.96,
+   "asian": 0.02
+  },
+  "skin": "young_african_female",
+  "hair": "rehmanpolanski_hair_bun_brown",
+  "hair_tint": [
+   0.08,
+   0.05,
+   0.04
+  ],
+  "clothes": [
+   "female_casualsuit01",
+   "shoes04"
+  ],
+  "brows": "eyebrow006",
+  "iris": [
+   0.15,
+   0.25,
+   0.12
+  ]
+ },
+ {
+  "name": "NPC_02",
+  "gender": 0.0,
+  "age": 0.693,
+  "weight": 0.51,
+  "muscle": 0.52,
+  "height": 0.68,
+  "race": {
+   "caucasian": 0.02,
+   "african": 0.96,
+   "asian": 0.02
+  },
+  "skin": "middleage_african_female",
+  "hair": "braid01",
+  "hair_tint": [
+   0.55,
+   0.4,
+   0.25
+  ],
+  "clothes": [
+   "female_sportsuit01",
+   "shoes02"
+  ],
+  "brows": "eyebrow009",
+  "iris": [
+   0.1,
+   0.2,
+   0.35
+  ]
+ },
+ {
+  "name": "NPC_03",
+  "gender": 0.0,
+  "age": 0.724,
+  "weight": 0.69,
+  "muscle": 0.35,
+  "height": 0.42,
+  "race": {
+   "caucasian": 0.96,
+   "african": 0.02,
+   "asian": 0.02
+  },
+  "skin": "middleage_caucasian_female",
+  "hair": "o4saken_long01",
+  "hair_tint": [
+   0.08,
+   0.05,
+   0.04
+  ],
+  "clothes": [
+   "female_elegantsuit01",
+   "shoes06"
+  ],
+  "brows": "eyebrow007",
+  "iris": [
+   0.15,
+   0.25,
+   0.12
+  ]
+ },
+ {
+  "name": "NPC_04",
+  "gender": 0.0,
+  "age": 0.461,
+  "weight": 0.74,
+  "muscle": 0.58,
+  "height": 0.39,
+  "race": {
+   "caucasian": 0.02,
+   "african": 0.96,
+   "asian": 0.02
+  },
+  "skin": "young_african_female",
+  "hair": "bob02",
+  "hair_tint": [
+   0.08,
+   0.05,
+   0.04
+  ],
+  "clothes": [
+   "female_casualsuit01",
+   "shoes01"
+  ],
+  "brows": "eyebrow008",
+  "iris": [
+   0.15,
+   0.25,
+   0.12
+  ]
+ },
+ {
+  "name": "NPC_05",
+  "gender": 0.0,
+  "age": 0.441,
+  "weight": 0.61,
+  "muscle": 0.38,
+  "height": 0.5,
+  "race": {
+   "caucasian": 0.02,
+   "african": 0.96,
+   "asian": 0.02
+  },
+  "skin": "young_african_female",
+  "hair": "bob01",
+  "hair_tint": [
+   0.9,
+   0.78,
+   0.55
+  ],
+  "clothes": [
+   "female_sportsuit01",
+   "shoes05"
+  ],
+  "brows": "eyebrow005",
+  "iris": [
+   0.05,
+   0.03,
+   0.015
+  ]
+ },
+ {
+  "name": "NPC_06",
+  "gender": 0.0,
+  "age": 0.825,
+  "weight": 0.44,
+  "muscle": 0.43,
+  "height": 0.62,
+  "race": {
+   "caucasian": 0.96,
+   "african": 0.02,
+   "asian": 0.02
+  },
+  "skin": "old_caucasian_female",
+  "hair": "braid01",
+  "hair_tint": [
+   0.5,
+   0.5,
+   0.5
+  ],
+  "clothes": [
+   "female_elegantsuit01",
+   "shoes01"
+  ],
+  "brows": "eyebrow002",
+  "iris": [
+   0.05,
+   0.03,
+   0.015
+  ]
+ },
+ {
+  "name": "NPC_07",
+  "gender": 0.0,
+  "age": 0.452,
+  "weight": 0.68,
+  "muscle": 0.39,
+  "height": 0.49,
+  "race": {
+   "caucasian": 0.02,
+   "african": 0.96,
+   "asian": 0.02
+  },
+  "skin": "young_african_female",
+  "hair": "braid01",
+  "hair_tint": [
+   0.9,
+   0.78,
+   0.55
+  ],
+  "clothes": [
+   "female_casualsuit02",
+   "shoes05"
+  ],
+  "brows": "eyebrow004",
+  "iris": [
+   0.085,
+   0.042,
+   0.016
+  ]
+ },
+ {
+  "name": "NPC_08",
+  "gender": 0.0,
+  "age": 0.935,
+  "weight": 0.52,
+  "muscle": 0.38,
+  "height": 0.36,
+  "race": {
+   "caucasian": 0.02,
+   "african": 0.96,
+   "asian": 0.02
+  },
+  "skin": "old_african_female",
+  "hair": "ponytail01",
+  "hair_tint": [
+   0.5,
+   0.5,
+   0.5
+  ],
+  "clothes": [
+   "female_elegantsuit01",
+   "shoes03"
+  ],
+  "brows": "eyebrow007",
+  "iris": [
+   0.15,
+   0.25,
+   0.12
+  ]
+ },
+ {
+  "name": "NPC_09",
+  "gender": 1.0,
+  "age": 0.882,
+  "weight": 0.46,
+  "muscle": 0.63,
+  "height": 0.42,
+  "race": {
+   "caucasian": 0.02,
+   "african": 0.96,
+   "asian": 0.02
+  },
+  "skin": "old_african_male",
+  "hair": "short02",
+  "hair_tint": [
+   0.5,
+   0.5,
+   0.5
+  ],
+  "clothes": [
+   "male_casualsuit05",
+   "shoes04"
+  ],
+  "brows": "eyebrow008",
+  "iris": [
+   0.085,
+   0.042,
+   0.016
+  ]
+ },
+ {
+  "name": "NPC_10",
+  "gender": 0.0,
+  "age": 0.444,
+  "weight": 0.71,
+  "muscle": 0.64,
+  "height": 0.58,
+  "race": {
+   "caucasian": 0.96,
+   "african": 0.02,
+   "asian": 0.02
+  },
+  "skin": "young_caucasian_female",
+  "hair": "rehmanpolanski_hair_bun_brown",
+  "hair_tint": [
+   0.3,
+   0.2,
+   0.14
+  ],
+  "clothes": [
+   "female_casualsuit01",
+   "shoes01"
+  ],
+  "brows": "eyebrow008",
+  "iris": [
+   0.1,
+   0.2,
+   0.35
+  ]
+ },
+ {
+  "name": "NPC_11",
+  "gender": 1.0,
+  "age": 0.456,
+  "weight": 0.4,
+  "muscle": 0.37,
+  "height": 0.51,
+  "race": {
+   "caucasian": 0.02,
+   "african": 0.02,
+   "asian": 0.96
+  },
+  "skin": "young_asian_male",
+  "hair": "short01",
+  "hair_tint": [
+   0.55,
+   0.4,
+   0.25
+  ],
+  "clothes": [
+   "male_casualsuit03",
+   "shoes03"
+  ],
+  "brows": "eyebrow006",
+  "iris": [
+   0.05,
+   0.03,
+   0.015
+  ]
+ },
+ {
+  "name": "NPC_12",
+  "gender": 1.0,
+  "age": 0.932,
+  "weight": 0.6,
+  "muscle": 0.46,
+  "height": 0.55,
+  "race": {
+   "caucasian": 0.02,
+   "african": 0.02,
+   "asian": 0.96
+  },
+  "skin": "old_asian_male",
+  "hair": "short02",
+  "hair_tint": [
+   0.5,
+   0.5,
+   0.5
+  ],
+  "clothes": [
+   "male_casualsuit02",
+   "shoes06"
+  ],
+  "brows": "eyebrow002",
+  "iris": [
+   0.1,
+   0.2,
+   0.35
+  ]
+ },
+ {
+  "name": "NPC_13",
+  "gender": 1.0,
+  "age": 0.468,
+  "weight": 0.56,
+  "muscle": 0.5,
+  "height": 0.46,
+  "race": {
+   "caucasian": 0.02,
+   "african": 0.96,
+   "asian": 0.02
+  },
+  "skin": "young_african_male",
+  "hair": null,
+  "hair_tint": [
+   0.08,
+   0.05,
+   0.04
+  ],
+  "clothes": [
+   "male_casualsuit01",
+   "shoes02"
+  ],
+  "brows": "eyebrow012",
+  "iris": [
+   0.05,
+   0.03,
+   0.015
+  ]
+ },
+ {
+  "name": "NPC_14",
+  "gender": 1.0,
+  "age": 0.732,
+  "weight": 0.62,
+  "muscle": 0.41,
+  "height": 0.41,
+  "race": {
+   "caucasian": 0.02,
+   "african": 0.96,
+   "asian": 0.02
+  },
+  "skin": "middleage_african_male",
+  "hair": null,
+  "hair_tint": [
+   0.3,
+   0.2,
+   0.14
+  ],
+  "clothes": [
+   "male_elegantsuit01",
+   "shoes02"
+  ],
+  "brows": "eyebrow006",
+  "iris": [
+   0.15,
+   0.25,
+   0.12
+  ]
+ },
+ {
+  "name": "NPC_15",
+  "gender": 1.0,
+  "age": 0.477,
+  "weight": 0.44,
+  "muscle": 0.63,
+  "height": 0.42,
+  "race": {
+   "caucasian": 0.96,
+   "african": 0.02,
+   "asian": 0.02
+  },
+  "skin": "young_caucasian_male",
+  "hair": null,
+  "hair_tint": [
+   0.9,
+   0.78,
+   0.55
+  ],
+  "clothes": [
+   "male_casualsuit06",
+   "shoes01"
+  ],
+  "brows": "eyebrow012",
+  "iris": [
+   0.05,
+   0.03,
+   0.015
+  ]
+ },
+ {
+  "name": "NPC_16",
+  "gender": 1.0,
+  "age": 0.437,
+  "weight": 0.6,
+  "muscle": 0.5,
+  "height": 0.46,
+  "race": {
+   "caucasian": 0.02,
+   "african": 0.02,
+   "asian": 0.96
+  },
+  "skin": "young_asian_male",
+  "hair": "culturalibre_hair_05",
+  "hair_tint": [
+   0.9,
+   0.78,
+   0.55
+  ],
+  "clothes": [
+   "male_casualsuit02",
+   "shoes01"
+  ],
+  "brows": "eyebrow005",
+  "iris": [
+   0.05,
+   0.03,
+   0.015
+  ]
+ },
+ {
+  "name": "NPC_17",
+  "gender": 1.0,
+  "age": 0.475,
+  "weight": 0.43,
+  "muscle": 0.58,
+  "height": 0.44,
+  "race": {
+   "caucasian": 0.02,
+   "african": 0.96,
+   "asian": 0.02
+  },
+  "skin": "young_african_male",
+  "hair": "short01",
+  "hair_tint": [
+   0.9,
+   0.78,
+   0.55
+  ],
+  "clothes": [
+   "male_casualsuit02",
+   "shoes04"
+  ],
+  "brows": "eyebrow002",
+  "iris": [
+   0.1,
+   0.2,
+   0.35
+  ]
+ },
+ {
+  "name": "NPC_18",
+  "gender": 0.0,
+  "age": 0.437,
+  "weight": 0.56,
+  "muscle": 0.36,
+  "height": 0.43,
+  "race": {
+   "caucasian": 0.02,
+   "african": 0.96,
+   "asian": 0.02
+  },
+  "skin": "young_african_female",
+  "hair": "culturalibre_hair_01",
+  "hair_tint": [
+   0.9,
+   0.78,
+   0.55
+  ],
+  "clothes": [
+   "female_casualsuit02",
+   "shoes04"
+  ],
+  "brows": "eyebrow012",
+  "iris": [
+   0.085,
+   0.042,
+   0.016
+  ]
+ },
+ {
+  "name": "NPC_19",
+  "gender": 0.0,
+  "age": 0.846,
+  "weight": 0.5,
+  "muscle": 0.52,
+  "height": 0.66,
+  "race": {
+   "caucasian": 0.96,
+   "african": 0.02,
+   "asian": 0.02
+  },
+  "skin": "old_caucasian_female",
+  "hair": "o4saken_long01",
+  "hair_tint": [
+   0.5,
+   0.5,
+   0.5
+  ],
+  "clothes": [
+   "female_sportsuit01",
+   "shoes06"
+  ],
+  "brows": "eyebrow004",
+  "iris": [
+   0.05,
+   0.03,
+   0.015
+  ]
+ },
+ {
+  "name": "NPC_20",
+  "gender": 0.0,
+  "age": 0.89,
+  "weight": 0.45,
+  "muscle": 0.57,
+  "height": 0.36,
+  "race": {
+   "caucasian": 0.96,
+   "african": 0.02,
+   "asian": 0.02
+  },
+  "skin": "old_caucasian_female",
+  "hair": "bob01",
+  "hair_tint": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "clothes": [
+   "female_elegantsuit01",
+   "shoes03"
+  ],
+  "brows": "eyebrow009",
+  "iris": [
+   0.15,
+   0.25,
+   0.12
+  ]
+ },
+ {
+  "name": "NPC_21",
+  "gender": 1.0,
+  "age": 0.477,
+  "weight": 0.56,
+  "muscle": 0.56,
+  "height": 0.67,
+  "race": {
+   "caucasian": 0.96,
+   "african": 0.02,
+   "asian": 0.02
+  },
+  "skin": "young_caucasian_male2",
+  "hair": "short03",
+  "hair_tint": [
+   0.3,
+   0.2,
+   0.14
+  ],
+  "clothes": [
+   "male_elegantsuit01",
+   "shoes04"
+  ],
+  "brows": "eyebrow010",
+  "iris": [
+   0.05,
+   0.03,
+   0.015
+  ]
+ },
+ {
+  "name": "NPC_22",
+  "gender": 0.0,
+  "age": 0.675,
+  "weight": 0.47,
+  "muscle": 0.46,
+  "height": 0.65,
+  "race": {
+   "caucasian": 0.96,
+   "african": 0.02,
+   "asian": 0.02
+  },
+  "skin": "middleage_caucasian_female",
+  "hair": "braid01",
+  "hair_tint": [
+   0.55,
+   0.4,
+   0.25
+  ],
+  "clothes": [
+   "female_casualsuit02",
+   "shoes05"
+  ],
+  "brows": "eyebrow009",
+  "iris": [
+   0.1,
+   0.2,
+   0.35
+  ]
+ },
+ {
+  "name": "NPC_23",
+  "gender": 1.0,
+  "age": 0.683,
+  "weight": 0.56,
+  "muscle": 0.47,
+  "height": 0.63,
+  "race": {
+   "caucasian": 0.96,
+   "african": 0.02,
+   "asian": 0.02
+  },
+  "skin": "middleage_caucasian_male",
+  "hair": null,
+  "hair_tint": [
+   0.08,
+   0.05,
+   0.04
+  ],
+  "clothes": [
+   "male_casualsuit02",
+   "shoes06"
+  ],
+  "brows": "eyebrow003",
+  "iris": [
+   0.05,
+   0.03,
+   0.015
+  ]
+ }
+]
