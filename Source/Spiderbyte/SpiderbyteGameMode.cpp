@@ -9,7 +9,14 @@ ASpiderbyteGameMode::ASpiderbyteGameMode()
 {
 	// Prefer the MetaHuman Blueprint if it exists; fall back to the bare C++ class.
 	static ConstructorHelpers::FClassFinder<APawn> DonBP(TEXT("/Game/Spiderbyte/Characters/BP_Don"));
-	DefaultPawnClass = DonBP.Succeeded() ? DonBP.Class : ADonCharacter::StaticClass();
+	if (DonBP.Succeeded())
+	{
+		DefaultPawnClass = DonBP.Class;
+	}
+	else
+	{
+		DefaultPawnClass = ADonCharacter::StaticClass();
+	}
 	HUDClass = ASpiderbyteHUD::StaticClass();
 }
 
