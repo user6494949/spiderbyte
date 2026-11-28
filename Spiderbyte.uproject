@@ -30,7 +30,7 @@
 		},
 		{
 			"Name": "PixelStreaming2",
-			"Enabled": true
+			"Enabled": false
 		}
 	],
 	"TargetPlatforms": [

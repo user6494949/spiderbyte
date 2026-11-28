@@ -8,7 +8,7 @@ Spiderbyte is an original open-world action game. **Don**, a 15-year-old coder, 
 | 2. City design | Epic's free **City Sample**: a photoscanned city with Mass AI traffic and crowds |
 | 3. Mechanics | Pendulum swinging, wall-run, wall-jump, zip, lunge combos, stun shots, i-frame dodges, threat warning (`Source/Spiderbyte`) |
 | 4–5. Story and dialogue | Chapter 1 "Boot Sequence" (`MissionDirector.cpp`, `docs/STORY.md`) |
-| Website | Pixel Streaming 2 (`web/`, `docs/WEBSITE.md`) |
+| Website | Pixel Streaming 2 (`web/`, `docs/WEBSITE.md`); the plugin is off by default and is switched on only for the stream-server build |
 | MacBook Neo | `-NeoMode` performance profile, auto-detected on 8 GB Macs (`SpiderbytePerformance.cpp`) |
 
 ## Status
