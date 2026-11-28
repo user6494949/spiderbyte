@@ -148,3 +148,32 @@ def gable(name, x, y0, y1, z0, rise, thick, mat, parent=None):
         b = (a + 1) % 3; bm.faces.new((vs[a], vs[b], vs[b + 3], vs[a + 3]))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     o = new_obj(name, bm, mat, parent); box_uv(o); return o
+
+# ---------------- HQ mode: scanned Poly Haven materials, real glass, HDRI light ----------------
+if os.environ.get("HQ") == "1":
+    import lib2
+    _SCAN = {"brick_london": ("brick_wall_10", .35), "brick_yellow": ("brick_wall_13", .3), "brick_red": ("painted_worn_brick", .35),
+             "slate": ("roof_slates_02", .25), "concrete": ("concrete_panels", .45), "stone": ("plastered_wall_04", .3),
+             "corrugated": ("corrugated_iron_02", .4), "asphalt": ("asphalt_02", .15), "paving": ("concrete_pavement_02", .3),
+             "render_white": ("white_stucco_02", .35), "wood_painted_dark": ("brown_planks_05", .2), "roof_felt": ("concrete_slab_wall", .5)}
+    _SCALE = {"brick_wall_10": 2.2, "brick_wall_13": 2.2, "painted_worn_brick": 2.2, "roof_slates_02": 2.0, "concrete_panels": 3.0, "plastered_wall_04": 2.5,
+              "corrugated_iron_02": 2.0, "asphalt_02": 3.0, "concrete_pavement_02": 2.0, "white_stucco_02": 2.0, "brown_planks_05": 1.5, "concrete_slab_wall": 3.0}
+    def mat_tex(name, tile=2.0, tint=(1, 1, 1), metal=0.0, rough_mul=1.0):
+        key = ("HQ", name, tint)
+        if key in _MATS: return _MATS[key]
+        scan, grime = _SCAN.get(name, ("concrete_panels", .3)); t = tint if tint != (1, 1, 1) else None
+        m = lib2.pbr(scan, _SCALE.get(scan, 2.0), tint=t, grime=grime, wear=.2, metal=metal, name=f"{name}_scan"); m["tile"] = tile; _MATS[key] = m; return m
+    def glass(): 
+        key = ("HQ", "glass")
+        if key not in _MATS: m = lib2.real_glass("WindowGlass", (.9, .94, .93), .004, dirt=.08); m["tile"] = 1.0; _MATS[key] = m
+        return _MATS[key]
+    _orig_sash = sash_window
+    def sash_window(parent, x, z, w, h, face_y, depth=.18, frame=(.95, .94, .9), glow=None, name="Win"):
+        _orig_sash(parent, x, z, w, h, face_y, depth, frame, None, name)
+        # the room behind the glass: lit or dark interior, a curtain edge, so the glass reads as glass
+        room = mat_flat("RoomLit" if glow else "RoomDark", (.9, .62, .32) if glow else (.035, .032, .03), .9, emit=(1, .68, .35) if glow else None, emit_strength=1.6 if glow else 0)
+        box(f"{name}_room", (w - .1, .02, h - .1), (x, face_y + depth + .25, z), room, parent)
+        box(f"{name}_curtain", (w * .22, .03, h - .14), (x - w * .34, face_y + depth + .1, z), mat_flat("Curtain", (.55, .5, .42), .95), parent)
+    def setup_render(samples=64, res=(1600, 1000), sun_elev=18, sun_rot=200, strength=1.0, exposure=0.0):
+        lib2.hdri_world(os.environ.get("HDRI", "german_town_street"), strength=1.0, rot=math.radians(sun_rot), exposure=float(os.environ.get("EXPO", 0)), samples=samples, res=res)
+        box("Ground", (200, 200, .1), (0, 0, -.05), mat_tex("paving", 2.0))
