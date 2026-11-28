@@ -89,7 +89,7 @@ export function createStory(G) {
     ]);
 
     // ---------- Scene 4: Courier ----------
-    S.stage = 'courier'; G.setTime(19.8);
+    G.setObjective(''); S.stage = 'courier'; G.setTime(19.8);
     let courier, deadline;
     const startChase = () => {
       const path = []; let p = G.player.pos.clone();
@@ -106,7 +106,7 @@ export function createStory(G) {
       if (left <= 0) { G.removeDrone(courier); G.say([['Ms. Okafor', "Signal's gone. No, wait, it's looping back. Again, Don. And cut the corners."]]); startChase(); }
       return false;
     });
-    G.setMarker(null); G.music(0);
+    G.setMarker(null); G.music(0); G.setObjective('');
 
     // ---------- Scene 5: The Harbor Key ----------
     S.stage = 'key'; G.setTime(20.4);
@@ -148,7 +148,7 @@ export function createStory(G) {
     await G.say([['Don', "I did it. I actually did it. ...I think I've pulled something in my arse."]]);
 
     // ---------- Scene 7: The Voice ----------
-    S.stage = 'voice'; G.setTime(21.6, 'rain');
+    G.setObjective(''); S.stage = 'voice'; G.setTime(21.6, 'rain');
     await G.cinema('voice', [
       ['The Voice', 'That was genuinely impressive.'],
       ['Don', 'Who is this? How are you on this channel?'],

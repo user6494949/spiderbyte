@@ -40,7 +40,7 @@ export function prepCharacter(root, shadows = true) {
     o.frustumCulled = false; o.castShadow = shadows; o.receiveShadow = false;
     const m = o.material;
     if (ALPHA.test(o.name)) { m.alphaTest = .4; m.side = THREE.DoubleSide; m.transparent = false; m.depthWrite = true; }
-    else { m.transparent = false; m.alphaTest = 0; }
+    else { m.transparent = false; m.alphaTest = 0; m.depthWrite = true; }   // glTF BLEND materials arrive with depthWrite off: skin must occlude teeth/eyes
     if (/low-poly|high-poly/.test(o.name)) { m.roughness = .1; }
     if (m.map) m.map.anisotropy = 4;
   });
@@ -51,6 +51,7 @@ export function prepStatic(root, shadows = true) {
     if (!o.isMesh) return;
     o.castShadow = shadows; o.receiveShadow = true;
     const m = o.material;
+    if (m && !/glass/i.test(m.name) && m.transparent && !m.alphaMap) { m.transparent = false; m.depthWrite = true; if (m.map) m.alphaTest = m.alphaTest || 0; }
     if (m && /roof_felt|bitumen|tar/i.test(m.name)) { m.color.setScalar(2.4); m.roughness = .85; }   // scanned felt is near-black: lift it so roofs read in game light
     if (m && /glass/i.test(m.name)) { m.transparent = true; m.opacity = Math.min(m.opacity ?? 1, .55); m.depthWrite = false; m.envMapIntensity = 1.6; m.roughness = Math.min(m.roughness ?? .1, .08); m.metalness = .6; }
   });

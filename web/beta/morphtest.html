@@ -1,0 +1,20 @@
+<!DOCTYPE html><html><body style="margin:0"><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { prepCharacter } from './loader.js';
+const r=new THREE.WebGLRenderer({preserveDrawingBuffer:true});r.setSize(640,320);document.body.appendChild(r.domElement);
+const files=new URLSearchParams(location.search).get('f').split(',');const L=new GLTFLoader();
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x8899aa);scene.add(new THREE.HemisphereLight(0xffffff,0x444444,2.5));
+const cam=new THREE.PerspectiveCamera(30,2,.05,50);
+let x=0;const info=[];
+for(const f of files){const g=await L.loadAsync(f);g.scene.position.x=x;x+=.6;scene.add(g.scene);
+ g.scene.traverse(o=>{if(o.isMesh){o.frustumCulled=false;if(o.morphTargetInfluences)info.push(f+' '+o.name+' morphs='+o.morphTargetInfluences.length+' verts='+o.geometry.attributes.position.count+' rel='+o.geometry.morphTargetsRelative);}});}
+const cz=+(new URLSearchParams(location.search).get('d')||1.6);const ch=+(new URLSearchParams(location.search).get('h')||1.5);cam.position.set((x-.6)/2,ch+.05,cz);cam.lookAt((x-.6)/2,ch,0);
+const mode=new URLSearchParams(location.search).get('m')||'';const w=[];
+scene.traverse(o=>{if(o.morphTargetInfluences){w.push(o.name+':'+Array.from(o.morphTargetInfluences).map(v=>v.toFixed(2)).join(' '));
+ if(mode==='zero')o.morphTargetInfluences.fill(0);
+ if(mode.includes('strip')){o.geometry=o.geometry.clone();o.geometry.morphAttributes={};o.updateMorphTargets();}
+ if(mode==='nonorm'){o.geometry=o.geometry.clone();delete o.geometry.morphAttributes.normal;o.material=o.material.clone();}}});
+info.push(...w.slice(0,2)); if(mode.includes('prep')) scene.children.forEach(c=>c.isObject3D&&!c.isLight&&prepCharacter(c));
+const mats=[];scene.traverse(o=>{if(o.isMesh)mats.push(o.name+' transp='+o.material.transparent+' alphaTest='+o.material.alphaTest+' dw='+o.material.depthWrite+' side='+o.material.side+' blend='+o.material.blending+' ro='+o.renderOrder)});info.push(...mats);
+scene.updateMatrixWorld(true);r.render(scene,cam);window.INFO=info.join('\n')+'\nmaxTex '+r.capabilities.maxTextureSize;window.DONE=1;
+</script></body></html>

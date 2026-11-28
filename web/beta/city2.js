@@ -1,5 +1,6 @@
 // New Harbor, built from the Blender building kit + scanned Poly Haven street props.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { LIB, prepStatic, cloneChar } from './loader.js';
 import { Poses } from './anim.js';
 export const BLOCK = 56, STREET = 20, N = 10, CELL = BLOCK + STREET, HALF = (N * CELL) / 2;
@@ -62,7 +63,7 @@ export function buildCity(scene, Q) {
       const k = i * 1000 + j; if (!grid.has(k)) grid.set(k, []); grid.get(k).push(b); }
   }
   // place a building template: centred on (x,z), bottom on the ground, rotated by quarter turns
-  const bInst = {}, pm = new THREE.Matrix4();
+  const bInst = {}, bRec = [], pm = new THREE.Matrix4(), pv = new THREE.Matrix4();
   function place(key, x, z, quarter = 0, sy = 1, kind = key) {
     const t = template(key); if (!t) return null;
     // one InstancedMesh per template sub-mesh for the whole city (hundreds of draw calls instead of thousands)
@@ -70,6 +71,8 @@ export function buildCity(scene, Q) {
       t.root.traverse(c => { if (c.isMesh) { const m = c.material; if (m && /glass/i.test(m.name)) glassMats.add(m); if (m && m.emissive && m.emissive.getHex() && !/glass/i.test(m.name)) litMats.add(m); } }); }
     pm.compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), quarter * Math.PI / 2), new THREE.Vector3(1, sy, 1)).multiply(new THREE.Matrix4().makeTranslation(-t.ctr.x, -t.floor, -t.ctr.z));
     bInst[key].add(pm); const pivot = null;
+    pv.compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), quarter * Math.PI / 2), new THREE.Vector3(1, sy, 1));
+    bRec.push({ key, m: pm.clone(), lm: pv.clone(), x, z });
     const c = Math.round(Math.cos(quarter * Math.PI / 2)), s = Math.round(Math.sin(quarter * Math.PI / 2));
     let topMax = 0;
     for (const b of t.boxes) {
@@ -118,6 +121,49 @@ export function buildCity(scene, Q) {
   }
   if (!landmarks.lab) landmarks.lab = new THREE.Vector3(0, 20, 0);
   for (const b of Object.values(bInst)) b && b.flush();
+  // ---------- distance LOD: far buildings become their massing boxes (fog hides the swap) ----------
+  const LOD_D = Q.lod || 220, LODC = { terrace: 0x7b4b3c, council_tower: 0x9a968c, corner_shop: 0x7d5040, pub: 0x6b3e33, office: 0x8a857c, warehouse: 0x6d6a64, okafor_lab: 0x8c8c8c };
+  const lodInst = {};
+  // far-building material: world-space window grid (floors 3.8 m, bays 3.2 m), darker roofs, lit windows at night
+  function lodMaterial(col, glassy) {
+    const m = new THREE.MeshStandardMaterial({ color: col, roughness: glassy ? .35 : .85, metalness: glassy ? .35 : 0 });
+    m.onBeforeCompile = sh => {
+      sh.uniforms.uNight = night;   // shared with the glass shader (assigned before first render)
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLW; varying vec3 vLN;')
+        .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvec4 lw = vec4(transformed,1.0);\n#ifdef USE_INSTANCING\nlw = instanceMatrix * lw;\n#endif\nvLW = (modelMatrix * lw).xyz; vLN = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * objectNormal);');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vLW; varying vec3 vLN; uniform float uNight;\nfloat lh(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}')
+        .replace('#include <color_fragment>', `#include <color_fragment>
+          float roof = step(.7, abs(vLN.y));
+          float u = abs(vLN.x) > .5 ? vLW.z : vLW.x;
+          vec2 g = vec2(fract(u / 3.2), fract(vLW.y / 3.8));
+          float win = (1.0 - roof) * step(.18, g.x) * step(g.x, .86) * step(.22, g.y) * step(g.y, .84) * step(2.0, vLW.y);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.09,.11,.14) + diffuseColor.rgb * ${glassy ? '.35' : '.12'}, win * ${glassy ? '.9' : '.75'});
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.16,.16,.17), roof);`)
+        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+          vec3 cellL = floor(vec3(vLW.x / 3.2, vLW.y / 3.8, vLW.z / 3.2));
+          totalEmissiveRadiance += uNight * win * step(.45, lh(cellL)) * vec3(1.0,.8,.55) * 1.4;`);
+    };
+    return m;
+  }
+  for (const key of Object.keys(bInst)) {
+    const t = template(key); if (!t || !bInst[key]) continue;
+    const geos = t.boxes.map(b => { const g = new THREE.BoxGeometry(b.maxX - b.minX, b.top - (b.base || 0), b.maxZ - b.minZ); g.translate((b.minX + b.maxX) / 2, b.top / 2, (b.minZ + b.maxZ) / 2); return g; });
+    const merged = mergeGeometries(geos); if (!merged) continue;
+    const im = new THREE.InstancedMesh(merged, lodMaterial(LODC[key] ?? 0x8a96a4, !LODC[key]), 260);
+    im.count = 0; im.frustumCulled = false; im.receiveShadow = true; scene.add(im); lodInst[key] = im;
+  }
+  let lodT = 0;
+  function updateLOD(player, dt) {
+    lodT -= dt; if (lodT > 0) return; lodT = .4;
+    const nN = {}, nF = {};
+    for (const r of bRec) {
+      const far = Math.hypot(r.x - player.x, r.z - player.z) > LOD_D && lodInst[r.key];
+      if (far) { const k = nF[r.key] = (nF[r.key] || 0); lodInst[r.key].setMatrixAt(k, r.lm); nF[r.key] = k + 1; }
+      else { const k = nN[r.key] = (nN[r.key] || 0); bInst[r.key].set(k, r.m); nN[r.key] = k + 1; }
+    }
+    for (const key of Object.keys(bInst)) { const b = bInst[key]; if (!b) continue; for (const im of b.parts) im.count = nN[key] || 0; b.flush();
+      const l = lodInst[key]; if (l) { l.count = nF[key] || 0; l.instanceMatrix.needsUpdate = true; } }
+  }
 
   // ---------- Fulton Market: stalls + Lina's lock-up ----------
   const stallSpots = [];
@@ -184,6 +230,7 @@ export function buildCity(scene, Q) {
   let panicAt = null, panicT = 0;
   const per = 4 * (BLOCK + 4);
   function updatePeds(dt, t, player) {
+    updateLOD(player, dt);
     panicT -= dt;
     for (const p of peds) {
       if (!p.placed || Math.hypot(p.wx - player.x, p.wz - player.z) > 90) {    // recycle near the player

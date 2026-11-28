@@ -88,5 +88,5 @@ export function createCinema({ scene, camera, bokeh, audio }) {
       if (a.lookAt) { /* subtle head turn toward the other speaker */ }
     }
   }
-  return { play, update, get active() { return C.active; }, cut, skip() { C.skipping = true; C.skipAt = performance.now(); } };
+  return { play, update, frame, get active() { return C.active; }, cut, skip() { C.skipping = true; C.skipAt = performance.now(); } };
 }

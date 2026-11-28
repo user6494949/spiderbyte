@@ -26,10 +26,10 @@ const saveSettings = () => { try { localStorage.setItem('spiderbyte.settings', J
 const isNeo = /Macintosh/.test(navigator.userAgent) && (navigator.deviceMemory || 8) <= 8;
 const touch = matchMedia('(pointer:coarse)').matches;
 const PRESETS = {
-  neo: { name: 'MacBook Neo', pr: 1, shadow: 1024, bloom: 0, traffic: .6, peds: 8, env: .9 },
-  low: { name: 'Low', pr: .75, shadow: 0, bloom: 0, traffic: .4, peds: 5, env: .6 },
-  balanced: { name: 'Balanced', pr: 1.25, shadow: 2048, bloom: .8, traffic: .9, peds: 12, env: 1 },
-  high: { name: 'High', pr: 2, shadow: 4096, bloom: 1, traffic: 1, peds: 18, env: 1.2 },
+  neo: { name: 'MacBook Neo', lod: 170, pr: 1, shadow: 1024, bloom: 0, traffic: .6, peds: 8, env: .9 },
+  low: { name: 'Low', lod: 130, pr: .75, shadow: 0, bloom: 0, traffic: .4, peds: 5, env: .6 },
+  balanced: { name: 'Balanced', lod: 260, pr: 1.25, shadow: 2048, bloom: .8, traffic: .9, peds: 12, env: 1 },
+  high: { name: 'High', lod: 420, pr: 2, shadow: 4096, bloom: 1, traffic: 1, peds: 18, env: 1.2 },
 };
 const qKey = settings.quality === 'auto' ? (isNeo ? 'neo' : touch ? 'low' : 'balanced') : settings.quality;
 const Q = PRESETS[qKey];
@@ -452,7 +452,7 @@ function update(dt, t) {
     // ---- traversal input ----
     if (act.swing && !P.swing && !P.zip && !P.lunge) {
       if (P.ground) { P.vel.y = 10; P.ground = false; }
-      if (!P.ground) { const a = findAnchor(); if (a) { P.swing = { a, len: a.distanceTo(P.pos) * .93 }; audio.fx.thwip(); P.wall = null; } }
+      if (!P.ground) { const a = findAnchor(); if (a) { P.swing = { a, len: Math.max(8, Math.min(a.distanceTo(P.pos) * .93, a.y - 7)) }; /* keep the arc bottom above the street */ audio.fx.thwip(); P.wall = null; } }
     }
     if (!act.swing && P.swing) { const s = P.vel.length(); P.vel.addScaledVector(P.vel.clone().normalize(), Math.min(7, s * .16)); P.vel.y += 6; P.swing = null; P.flip = Math.random() < .3 ? 1 : 0; }
     if (press('zip') && !hold) {
@@ -485,7 +485,7 @@ function update(dt, t) {
       if (P.pos.y > s.a.y - 1.5) { P.swing = null; P.vel.y += 4; }
       const sp = P.vel.length(); if (sp > 72) P.vel.multiplyScalar(72 / sp); }
     // auto-chain: holding swing grabs the next line on the way down
-    if (!P.swing && act.swing && !P.ground && P.vel.y < -3 && !P.zip && !P.lunge) { const a = findAnchor(); if (a) { P.swing = { a, len: a.distanceTo(P.pos) * .93 }; audio.fx.thwip(); } }
+    if (!P.swing && act.swing && !P.ground && P.vel.y < -3 && !P.zip && !P.lunge) { const a = findAnchor(); if (a) { P.swing = { a, len: Math.max(8, Math.min(a.distanceTo(P.pos) * .93, a.y - 7)) }; /* keep the arc bottom above the street */ audio.fx.thwip(); } }
     collide();
     const lim = HALF + 40; P.pos.x = clamp(P.pos.x, -lim - 60, lim); P.pos.z = clamp(P.pos.z, -lim, lim);
     if (P.pos.x > HALF + 6 && P.pos.y < .5) { P.pos.copy(P.safe); P.vel.set(0, 0, 0); toast('Too wet. Back to the rooftops.'); }
@@ -681,4 +681,6 @@ $('play').onclick = () => {
 $('credits').onclick = () => $('creditsBox').classList.toggle('on');
 $('roam').onclick = () => { $('end').classList.remove('on'); state = 'play'; };
 requestAnimationFrame(loop);
-window.__sb = { LIB, renderer, scene, cinema, cast, camera, don, P, drones, story, G, get state() { return state; }, set state(v) { state = v; }, phone, city, setHours: h => { hours = h; envDirty = true; } };
+// test hook: advance the simulation without rendering (used by automated playtests)
+const __step = (n = 60, dt = 1 / 60) => { for (let i = 0; i < n; i++) { const t = performance.now() / 1000 + i * dt; gameTime += dt; update(dt, t); Object.assign(prev, act); cinema.update(dt, t); updateCamera(dt); } };
+window.__sb = { step: __step, get marker() { return missionMarker; }, skipLine: () => skipLine && skipLine(), act, K, LIB, renderer, scene, cinema, cast, camera, don, P, drones, story, G, get state() { return state; }, set state(v) { state = v; }, phone, city, setHours: h => { hours = h; envDirty = true; } };
