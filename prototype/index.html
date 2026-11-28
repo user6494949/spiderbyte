@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Spiderbyte</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a night-time open-world action game, kinetic, cheeky, with heart
+   IDEA: the HUD is stitched from Don's glowing cyan byte-lines; the phone is his scuffed Pear Phone
+   PICTURE: the live 3D city of New Harbor, full screen
+   COLOUR and TYPE: deep night blue, cyan accent (#2ee6d6), warm sodium street light; Chakra Petch + Inter
+   LAYOUT: full-bleed canvas, objective top-left, vitals top-right, subtitles bottom-centre, phone bottom-right */
+:root{color-scheme:dark;--c:#2ee6d6;--ink:#eef6ff;--bg:#06090f;--warn:#ff5a4a;--glass:rgba(10,14,22,.62)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+canvas#view{display:block;position:fixed;inset:0}
+.h{font-family:"Chakra Petch",Inter,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+/* HUD */
+#hud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .4s}
+body.playing #hud{opacity:1} body.cine #hud>*:not(#sub):not(#callToast){opacity:0} body.photo #hud{opacity:0}
+#obj{position:absolute;top:18px;left:18px;max-width:min(420px,72vw);background:var(--glass);border-left:3px solid var(--c);padding:9px 14px;border-radius:4px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:opacity .3s}
+#obj.empty{opacity:0} #obj small{display:block;font:600 12px "Chakra Petch";color:var(--c);letter-spacing:.02em} #obj b{font-size:16px;font-weight:600}
+#vitals{position:absolute;top:18px;right:18px;width:min(250px,42vw);text-align:right}
+.bar{height:7px;background:rgba(255,255,255,.14);border-radius:4px;overflow:hidden;margin:5px 0}
+.bar i{display:block;height:100%;width:100%;transition:width .2s} #hpBar{background:linear-gradient(90deg,#ff5a4a,#ff9a5a)} #focusBar{background:var(--c)}
+#meta{font:500 13px "Chakra Petch";opacity:.85;display:flex;justify-content:flex-end;gap:10px}
+#focusReady{font:600 13px "Chakra Petch";color:var(--c);opacity:0;transition:opacity .3s} #focusReady.on{opacity:1}
+#combo{position:absolute;right:28px;top:38%;font:700 46px "Chakra Petch";color:var(--c);text-shadow:0 0 18px rgba(46,230,214,.6);opacity:0;transition:opacity .2s,transform .15s}
+#combo.on{opacity:1}
+#sub{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);width:min(760px,92vw);text-align:center;opacity:0;transition:opacity .25s;text-shadow:0 2px 6px #000,0 0 2px #000}
+#sub.on{opacity:1} #sub b{display:block;font:700 15px "Chakra Petch";color:var(--c)} #sub span{font-size:19px;font-weight:500}
+#hint{position:absolute;left:50%;top:15%;transform:translateX(-50%);max-width:min(560px,90vw);background:var(--glass);padding:9px 16px;border-radius:6px;font-size:15px;text-align:center;opacity:0;transition:opacity .4s;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#hint.on{opacity:1}
+#prompt{position:absolute;left:50%;bottom:26%;transform:translateX(-50%);font:700 18px "Chakra Petch";background:rgba(46,230,214,.18);border:1px solid var(--c);padding:7px 16px;border-radius:6px;opacity:0;transition:opacity .15s}
+#prompt.on{opacity:1}
+#toast{position:absolute;left:50%;top:24%;transform:translateX(-50%);font:700 20px "Chakra Petch";color:var(--c);opacity:0;transition:opacity .3s;text-shadow:0 0 12px rgba(0,0,0,.8)} #toast.on{opacity:1}
+#marker{position:absolute;left:0;top:0;width:0;height:0;opacity:0} #marker.on{opacity:1}
+#marker i{position:absolute;left:-11px;top:-11px;width:22px;height:22px;border:2px solid #ff9f0a;transform:rotate(45deg);box-shadow:0 0 12px #ff9f0a}
+#marker span{position:absolute;top:16px;left:50%;transform:translateX(-50%);font:600 13px "Chakra Petch";color:#ffb340;white-space:nowrap;text-shadow:0 1px 3px #000}
+#sense{position:absolute;left:50%;top:46%;width:110px;height:110px;margin:-55px;border-radius:50%;border:3px solid var(--warn);box-shadow:0 0 22px var(--warn);opacity:0}
+#cross{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:var(--c);opacity:.75}
+#hurt{position:absolute;inset:0;box-shadow:inset 0 0 160px rgba(255,40,30,.75);opacity:0;transition:opacity .25s} #hurt.on{opacity:1}
+#stealth{position:absolute;left:18px;top:92px;font:600 13px "Chakra Petch";color:#9fd;background:var(--glass);padding:4px 10px;border-radius:4px;opacity:0;transition:opacity .3s} #stealth.on{opacity:1}
+#indicators{position:absolute;inset:0;overflow:hidden}
+.dui{position:absolute;left:0;top:0;margin:-14px 0 0 -9px;font:700 22px "Chakra Petch";text-shadow:0 0 8px #000}
+.dui.sus{color:#ffa21a} .dui.alert{color:#ff3b2f} .dui.calm{color:transparent}
+#fps{position:absolute;right:10px;bottom:8px;font:12px "Chakra Petch";opacity:.4}
+#callToast{position:absolute;left:50%;top:18px;transform:translate(-50%,-140%);background:rgba(28,30,36,.92);padding:10px 16px;border-radius:18px;display:flex;align-items:center;gap:8px;font-size:14px;transition:transform .35s cubic-bezier(.2,1.4,.4,1);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#callToast.on{transform:translate(-50%,0)} #callToast kbd{font:600 12px "Chakra Petch";background:#333;padding:1px 6px;border-radius:4px}
+.pear{width:18px;height:18px;color:#a6e36b}
+/* phone */
+#phone{position:fixed;right:28px;bottom:-640px;width:300px;height:610px;border-radius:44px;background:#111;padding:12px;box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 0 0 2px #3a3d44;transition:bottom .45s cubic-bezier(.2,1.2,.3,1);z-index:5}
+#phone.on{bottom:28px}
+#phone .island{position:absolute;top:20px;left:50%;transform:translateX(-50%);width:92px;height:26px;background:#000;border-radius:14px;z-index:2}
+#phone .crack{position:absolute;right:22px;top:70px;width:70px;height:60px;opacity:.35;pointer-events:none;z-index:3}
+#pscreen{position:relative;height:100%;border-radius:34px;overflow:hidden;background:linear-gradient(160deg,#ff8a5b 0%,#b5466b 35%,#2c2a5a 70%,#0e1530 100%);display:flex;flex-direction:column}
+#pstatus{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:14px 26px;font:600 13px Inter;z-index:2;pointer-events:none}
+.wall{padding:70px 20px 10px;text-align:center} .ptime{font:600 64px/1 Inter;letter-spacing:-2px} .pdate{opacity:.8;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 6px;padding:18px 14px}
+.app{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:5px;padding:0}
+.ic{position:relative;width:58px;height:58px;border-radius:15px;display:grid;place-items:center;box-shadow:0 4px 10px rgba(0,0,0,.3)} .ic svg{width:32px;height:32px}
+.an{font-size:11.5px;text-shadow:0 1px 2px rgba(0,0,0,.5)} .badge{position:absolute;top:-5px;right:-5px;background:#ff3b30;border-radius:10px;font:600 11px Inter;padding:1px 6px;font-style:normal}
+.bar.p,.bar:has(#pBack){}
+#pscreen .bar{display:flex;align-items:center;justify-content:space-between;height:auto;background:rgba(20,22,28,.85);border-radius:0;margin:0;padding:52px 14px 10px;overflow:visible}
+#pscreen .bar button{background:none;border:0;color:#4da3ff;font-size:15px;min-height:32px} #pscreen .bar b{font-size:15px}
+.body{flex:1;overflow-y:auto;background:rgba(14,16,22,.94);padding:10px 12px 20px}
+.row{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-bottom:1px solid #2a2d35;padding:10px 4px;text-align:left;min-height:52px}
+.row b{display:block;font-size:14px} .row small{display:block;font-size:12px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+.av{flex:none;width:36px;height:36px;border-radius:50%;background:#3a3f4b;display:grid;place-items:center;font-weight:600} .av.big{width:84px;height:84px;font-size:34px;margin:0 auto 10px}
+.callic{margin-left:auto;color:#34c759;font-size:20px}
+.thread{display:flex;flex-direction:column;gap:6px} .thread p{margin:0;padding:8px 12px;border-radius:16px;max-width:80%;font-size:14px}
+.thread .them{background:#2c2f37;align-self:flex-start} .thread .me{background:#0a84ff;align-self:flex-end}
+.card{background:#1d2028;border-radius:14px;padding:12px;margin-bottom:10px} .card small{opacity:.6;font-size:11.5px} .card b{display:block;font-size:15px;margin:2px 0} .card p{margin:4px 0 0;font-size:13px;opacity:.8}
+.card.locked{opacity:.55;border:1px dashed #555}
+.big{width:100%;background:#0a84ff;border:0;border-radius:12px;padding:11px;margin-top:8px;font-weight:600;min-height:44px}
+.note{font-size:12px;opacity:.6;margin:8px 2px}
+.gallery{display:grid;grid-template-columns:1fr 1fr;gap:6px} .gallery img{width:100%;border-radius:8px}
+#pmap{width:100%;border-radius:12px}
+.btnrow{display:flex;gap:8px;margin-top:10px} .btnrow button{flex:1;border:0;border-radius:12px;padding:10px;background:#2c2f37;min-height:44px}
+label{display:block;font-size:12px;opacity:.7;margin:12px 0 5px}
+.seg{display:flex;flex-wrap:wrap;gap:4px} .seg button{border:0;border-radius:8px;padding:6px 9px;background:#2c2f37;font-size:12.5px;min-height:34px} .seg button.on{background:#0a84ff}
+input[type=range]{width:100%;accent-color:#0a84ff}
+.call{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:rgba(10,12,18,.7);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);text-align:center;padding:20px}
+.call b{font-size:24px} .call .btnrow{width:100%;margin-top:40px} .accept{background:#34c759!important} .decline{background:#ff3b30!important}
+/* title */
+#title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(22px,5vw,70px);background:linear-gradient(90deg,rgba(6,9,15,.9) 0%,rgba(6,9,15,.5) 42%,transparent 68%);transition:opacity .8s;z-index:4}
+#title.gone{opacity:0;pointer-events:none}
+#title h1{font:700 clamp(52px,9.5vw,118px)/.95 "Chakra Petch";margin:0;color:#fff;text-shadow:0 0 34px rgba(46,230,214,.45)} #title h1 em{font-style:normal;color:var(--c)}
+#title p{max-width:540px;font-size:16.5px;opacity:.92}
+.cta{font:700 19px "Chakra Petch";background:var(--c);color:#04121a;border:0;border-radius:8px;padding:14px 34px;min-height:50px;margin:6px 10px 0 0}
+.ghost{background:transparent;color:var(--c);border:2px solid var(--c)}
+#keys{display:grid;grid-template-columns:auto 1fr;gap:3px 16px;font-size:14px;max-width:500px;margin-top:16px;opacity:.85} #keys kbd{font:600 13px "Chakra Petch";color:var(--c)}
+#qualityLabel{font:500 13px "Chakra Petch";opacity:.6;margin-top:12px}
+#creditsBox{display:none;max-width:540px;font-size:13px;opacity:.85;background:rgba(0,0,0,.4);padding:12px 14px;border-radius:8px;margin-top:10px} #creditsBox.on{display:block}
+#end{position:fixed;inset:0;display:none;place-items:center;text-align:center;background:rgba(6,9,15,.82);z-index:6;padding:20px}
+#end.on{display:grid} #end h2{font:700 clamp(34px,6vw,60px) "Chakra Petch";margin:0;color:var(--c)}
+/* photo mode */
+#photoUI{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:none;gap:8px;z-index:5}
+body.photo #photoUI{display:flex} #photoUI button{background:var(--glass);border:1px solid #fff4;border-radius:10px;padding:10px 16px;min-height:44px;backdrop-filter:blur(8px)}
+#flashW{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .12s;z-index:7} #flashW.on{opacity:.8}
+/* touch */
+#touch{position:fixed;inset:0;display:none;pointer-events:none;z-index:3} body.touch.playing #touch{display:block} body.touch.cine #touch{display:none}
+#stick{position:absolute;left:26px;bottom:26px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.07);border:2px solid rgba(46,230,214,.4);pointer-events:auto}
+#nub{position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:50%;background:rgba(46,230,214,.5)}
+#tbtns{position:absolute;right:16px;bottom:16px;display:grid;grid-template-columns:repeat(3,62px);gap:10px;pointer-events:auto}
+#tbtns button{width:62px;height:62px;border-radius:50%;border:2px solid var(--c);background:rgba(6,9,15,.55);color:var(--c);font:700 11px "Chakra Petch"}
+@media(max-width:700px){#phone{right:50%;transform:translateX(50%);width:min(300px,92vw);height:min(610px,86vh)} #keys{display:none} #sub span{font-size:16px} #combo{font-size:32px}}
+@media(prefers-reduced-motion:reduce){#phone,#callToast,#title{transition:none}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="hud">
+  <div id="obj" class="empty"><small>Chapter 1 · Boot Sequence</small><b id="objText"></b></div>
+  <div id="stealth">Perched · harder to spot</div>
+  <div id="vitals"><div id="meta"><span id="focusReady">Focus ready · R</span><span id="clock">18:36</span></div>
+    <div class="bar"><i id="hpBar"></i></div><div class="bar"><i id="focusBar" style="width:0"></i></div></div>
+  <div id="indicators"></div>
+  <div id="marker"><i></i><span></span></div>
+  <div id="combo"></div><div id="sense"></div><div id="cross"></div><div id="hurt"></div>
+  <div id="hint"></div><div id="prompt"></div><div id="toast"></div>
+  <div id="sub"></div>
+  <div id="callToast"></div>
+  <div id="fps"></div>
+</div>
+
+<div id="phone" aria-label="Pear Phone">
+  <div class="island"></div>
+  <svg class="crack" viewBox="0 0 70 60"><path d="M68 2L48 20l6 10-20 8 4 14M48 20L30 14" stroke="#fff" stroke-width="1" fill="none"/></svg>
+  <div id="pstatus"><span id="pclock">18:36</span><span>5G ▮▮▮ 67%</span></div>
+  <div id="pscreen"></div>
+</div>
+
+<div id="photoUI"><button id="photoSnap">Take photo (Space)</button><button id="photoNext">Filter: <span id="photoFilter">Natural</span></button><button id="photoExit">Exit (Esc)</button></div>
+<div id="flashW"></div>
+
+<div id="touch"><div id="stick"><div id="nub"></div></div>
+  <div id="tbtns"><button data-k="phone">PHONE</button><button data-k="web">WEB</button><button data-k="zip">ZIP</button>
+  <button data-k="dodge">DODGE</button><button data-k="atk">HIT</button><button data-k="jump">JUMP</button>
+  <button data-k="heal">HEAL</button><span></span><button data-k="swing">SWING</button></div></div>
+
+<div id="title">
+  <h1>SPIDER<em>BYTE</em></h1>
+  <p>Don is fifteen, from Northside, good with code and better at hiding it. His mentor's experimental suit spins glowing <b>byte-lines</b> strong enough to swing on. Tonight, a hacker crew called Wraithline makes its first move on New Harbor.</p>
+  <div><button class="cta" id="play">Play Chapter 1</button><button class="cta ghost" id="credits">Credits</button></div>
+  <div id="keys">
+    <kbd>WASD · mouse</kbd><span>Move and look (click to lock the mouse)</span>
+    <kbd>Hold SHIFT / right mouse</kbd><span>Swing. Keep holding to chain swings</span>
+    <kbd>SPACE</kbd><span>Jump, double jump. Run into walls holding W to wall-run</span>
+    <kbd>E</kbd><span>Zip to where you're looking (ledges too) · hold to use things</span>
+    <kbd>Click / F</kbd><span>Strike and lunge · silent takedown on unaware drones</span>
+    <kbd>Q · C · R</kbd><span>Stun shot · dodge (on the red ring) · heal with full focus</span>
+    <kbd>TAB · ENTER</kbd><span>Pear Phone · skip a line of dialogue</span>
+  </div>
+  <div id="creditsBox">Prototype by Spiderbyte's creator. Story, characters, city and Pear Phone are original. Music (CC0, OpenGameArt): "Final Hour" by isaiah658, "Black Diamond" by Joth, "Hyper Ultra-Racing" by cynicmusic. Sound effects are synthesised in the browser. Voices use your device's built-in text-to-speech. All shop names and brands are made up.</div>
+  <div id="qualityLabel"></div>
+</div>
+
+<div id="end"><div><h2>Chapter 1 complete</h2><p id="endStats"></p><p>Wraithline copied the Harbor Key, and they know Theo's name. Don's story continues in Chapter 2: Blackout.</p><button class="cta" id="roam">Keep exploring New Harbor</button></div></div>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>
