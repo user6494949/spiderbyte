@@ -2,6 +2,7 @@
 #include "DonCharacter.h"
 #include "CombatComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 
 void UDonAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 {

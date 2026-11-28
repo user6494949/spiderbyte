@@ -7,6 +7,7 @@
 class ADonCharacter;
 class UCableComponent;
 class UCharacterMovementComponent;
+class UMaterialInterface;
 
 UENUM(BlueprintType)
 enum class ETraversalState : uint8

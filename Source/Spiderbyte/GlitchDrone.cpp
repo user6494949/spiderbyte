@@ -8,6 +8,8 @@
 #include "Kismet/GameplayStatics.h"
 #include "Engine/DamageEvents.h"
 #include "UObject/ConstructorHelpers.h"
+#include "TimerManager.h"
+#include "GameFramework/Character.h"
 
 AGlitchDrone::AGlitchDrone()
 {

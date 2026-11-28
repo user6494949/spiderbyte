@@ -4,6 +4,7 @@
 
 #include "EngineUtils.h"
 #include "Kismet/GameplayStatics.h"
+#include "TimerManager.h"
 
 #define LOCTEXT_NAMESPACE "Spiderbyte"
 
