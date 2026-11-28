@@ -64,6 +64,7 @@ cd = bpy.data.cameras.new("C"); cam = bpy.data.objects.new("C", cd); sc.collecti
 cam.location = (.9, -3.6, top * .55); cam.rotation_euler = (Vector((0, 0, top * .5)) - cam.location).to_track_quat("-Z", "Y").to_euler(); cd.lens = 50
 sc.render.resolution_x, sc.render.resolution_y = 480, 800; sc.render.film_transparent = False
 sc.render.filepath = os.path.join(OUT, name + ".png"); bpy.ops.render.render(write_still=True)
+if os.environ.get("SAVE_BLEND"): bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, name + ".blend"))
 # export GLB (character + all attached assets)
 bpy.ops.object.select_all(action="DESELECT")
 for o in bpy.data.objects:
