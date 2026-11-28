@@ -1,0 +1,20 @@
+<!DOCTYPE html><html><body style="margin:0;background:#888"><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three'; import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(1200,600);document.body.appendChild(r.domElement);
+const s=new THREE.Scene();s.add(new THREE.HemisphereLight(0xffffff,0x444444,2));const d=new THREE.DirectionalLight(0xffffff,2);d.position.set(2,4,3);s.add(d);
+const cams=[];
+new GLTFLoader().load('assets/Don.glb',g=>{
+  const base=g.scene; const bones={}; base.traverse(o=>{if(o.isBone)bones[o.name]=o;});
+  window.info={bones:Object.keys(bones),morphs:[]};base.traverse(o=>{if(o.morphTargetDictionary)window.info.morphs.push([o.name,Object.keys(o.morphTargetDictionary).length])});
+  base.traverse(o=>{if(o.isMesh){const m=o.material;const n=o.name.toLowerCase();if(/curly|hair|eyebrow|eyelash/.test(n)){m.alphaTest=.4;m.side=THREE.DoubleSide;m.transparent=false;}else{m.transparent=false;m.alphaTest=0;m.depthWrite=true;}}});
+  const box=new THREE.Box3().setFromObject(base);window.info.size=box.getSize(new THREE.Vector3()).toArray();
+  const tests=window.TESTS||[{}];
+  tests.forEach((t,i)=>{const c=i===0?base:SkeletonClone(base);c.position.x=i*1.0;s.add(c);
+    const bb={};c.traverse(o=>{if(o.isBone)bb[o.name]=o;});
+    for(const [n,[x,y,z]] of Object.entries(t)){const bn=bb[n];if(bn)bn.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z)));}
+  });
+  const cam=new THREE.PerspectiveCamera(30,2,.1,50);if(window.CLOSE){cam.position.set(0,1.68,.75);cam.lookAt(0,1.66,0);}else{cam.position.set((tests.length-1)*.5,1.0,5.2);cam.lookAt((tests.length-1)*.5,.9,0);}
+  r.render(s,cam);window.done=true;});
+import {clone as SkeletonClone} from 'three/addons/utils/SkeletonUtils.js';
+</script></body></html>

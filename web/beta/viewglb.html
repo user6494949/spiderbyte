@@ -1,0 +1,9 @@
+<!DOCTYPE html><html><body style="margin:0"><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three'; import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(900,600);document.body.appendChild(r.domElement);
+const s=new THREE.Scene();s.background=new THREE.Color(0x9aa8bb);s.add(new THREE.HemisphereLight(0xffffff,0x555555,2));const d=new THREE.DirectionalLight(0xffffff,2);d.position.set(3,5,4);s.add(d);
+new GLTFLoader().load(new URLSearchParams(location.search).get('f'),g=>{s.add(g.scene);const b=new THREE.Box3().setFromObject(g.scene),c=b.getCenter(new THREE.Vector3()),z=b.getSize(new THREE.Vector3()).length();
+ let inst=0;g.scene.traverse(o=>{if(o.isInstancedMesh)inst++});window.info={inst,size:b.getSize(new THREE.Vector3()).toArray()};
+ const cam=new THREE.PerspectiveCamera(35,1.5,.1,5000);cam.position.copy(c).add(new THREE.Vector3(-.6,.35,1).normalize().multiplyScalar(z*.9));cam.lookAt(c);r.render(s,cam);window.done=true;});
+</script></body></html>

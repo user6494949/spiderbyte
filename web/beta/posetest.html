@@ -1,0 +1,16 @@
+<!DOCTYPE html><html><body style="margin:0"><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three'; import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'; import {clone} from 'three/addons/utils/SkeletonUtils.js';
+import {HumanRig, Poses} from './anim.js';
+const W=1800,H=700, r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);document.body.appendChild(r.domElement);
+const s=new THREE.Scene();s.background=new THREE.Color(0x8a96a8);s.add(new THREE.HemisphereLight(0xffffff,0x555555,2.2));const d=new THREE.DirectionalLight(0xffffff,2.2);d.position.set(2,4,5);s.add(d);
+const g0=new THREE.Mesh(new THREE.PlaneGeometry(40,10),new THREE.MeshStandardMaterial({color:0x555555}));g0.rotation.x=-Math.PI/2;s.add(g0);
+const names=window.POSES||['idle','locomotion:walk','locomotion:run','jump','swing','wallrun','strike0','strike1','strike3','perch','sitLedge','phone','talk','armsCrossed'];
+new GLTFLoader().load('assets/Don.glb',g=>{
+  g.scene.traverse(o=>{if(o.isMesh){const n=o.name.toLowerCase();if(/curly|hair|eyebrow|eyelash/.test(n)){o.material.alphaTest=.4;o.material.side=THREE.DoubleSide;o.material.transparent=false}else{o.material.transparent=false}o.frustumCulled=false}});
+  names.forEach((nm,i)=>{const c=clone(g.scene);c.position.x=(i-(names.length-1)/2)*1.25;c.rotation.y=window.YAW??0.55;s.add(c);const rig=new HumanRig(c);
+    const [k,a]=nm.split(':');let p;
+    if(k==='locomotion')p=Poses.locomotion(1.2,a==='run'?8:1.5);else if(k.startsWith('strike'))p=Poses.strike(+k.slice(6),.5);else if(k==='swing')p=Poses.swing(0,new THREE.Vector3(-.2,1,.4));else p=Poses[k](1.0,1);
+    rig.pose=p;rig.apply(p);});
+  const cam=new THREE.PerspectiveCamera(24,W/H,.1,100);cam.position.set(0,1.1,window.CZ||10);cam.lookAt(0,.9,0);r.render(s,cam);window.done=true;});
+</script></body></html>

@@ -1,0 +1,7 @@
+<!DOCTYPE html><html><body><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three'; import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+new GLTFLoader().load('assets/Don.glb',g=>{g.scene.updateMatrixWorld(true);const out={};
+ g.scene.traverse(o=>{if(o.isBone){const p=new THREE.Vector3();o.getWorldPosition(p);out[o.name]=p.toArray().map(v=>+v.toFixed(3));}});
+ window.res=out;});
+</script></body></html>
