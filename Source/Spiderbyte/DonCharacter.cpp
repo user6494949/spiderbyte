@@ -27,22 +27,22 @@ ADonCharacter::ADonCharacter()
 
 	bUseControllerRotationPitch = bUseControllerRotationYaw = bUseControllerRotationRoll = false;
 
-	UCharacterMovementComponent* Move = GetCharacterMovement();
-	Move->bOrientRotationToMovement = true;
-	Move->RotationRate = FRotator(0.f, 640.f, 0.f);
-	Move->MaxWalkSpeed = 950.f;            // superhuman sprint
-	Move->MaxAcceleration = 2600.f;
-	Move->BrakingDecelerationWalking = 2200.f;
-	Move->GroundFriction = 7.f;
-	Move->JumpZVelocity = 980.f;
-	Move->AirControl = 0.45f;
-	Move->GravityScale = 1.65f;
-	Move->FallingLateralFriction = 0.f;
-	Move->BrakingDecelerationFalling = 0.f;
-	Move->MaxFlySpeed = 6000.f;
-	Move->BrakingDecelerationFlying = 0.f;
-	Move->bCanWalkOffLedges = true;
-	Move->MaxStepHeight = 55.f;
+	UCharacterMovementComponent* MoveComp = GetCharacterMovement();
+	MoveComp->bOrientRotationToMovement = true;
+	MoveComp->RotationRate = FRotator(0.f, 640.f, 0.f);
+	MoveComp->MaxWalkSpeed = 950.f;            // superhuman sprint
+	MoveComp->MaxAcceleration = 2600.f;
+	MoveComp->BrakingDecelerationWalking = 2200.f;
+	MoveComp->GroundFriction = 7.f;
+	MoveComp->JumpZVelocity = 980.f;
+	MoveComp->AirControl = 0.45f;
+	MoveComp->GravityScale = 1.65f;
+	MoveComp->FallingLateralFriction = 0.f;
+	MoveComp->BrakingDecelerationFalling = 0.f;
+	MoveComp->MaxFlySpeed = 6000.f;
+	MoveComp->BrakingDecelerationFlying = 0.f;
+	MoveComp->bCanWalkOffLedges = true;
+	MoveComp->MaxStepHeight = 55.f;
 	JumpMaxCount = 2;
 
 	CameraBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraBoom"));

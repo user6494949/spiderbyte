@@ -50,9 +50,9 @@ AGlitchDrone::AGlitchDrone()
 
 void AGlitchDrone::Configure(EDroneRole InRole, const TArray<FVector>& InPath)
 {
-	Role = InRole;
+	DroneRole = InRole;
 	Path = InPath;
-	switch (Role)
+	switch (DroneRole)
 	{
 	case EDroneRole::Courier: MaxHealth = 1.f;  SetActorScale3D(FVector(0.8f)); break;
 	case EDroneRole::Warden:  MaxHealth = 24.f; SetActorScale3D(FVector(2.6f)); Eye->SetIntensity(20000.f); break;
@@ -63,7 +63,7 @@ void AGlitchDrone::Configure(EDroneRole InRole, const TArray<FVector>& InPath)
 
 void AGlitchDrone::Stun(float Seconds)
 {
-	StunTime = Role == EDroneRole::Warden ? Seconds * 0.35f : Seconds;
+	StunTime = DroneRole == EDroneRole::Warden ? Seconds * 0.35f : Seconds;
 }
 
 void AGlitchDrone::Fire()
@@ -93,7 +93,7 @@ void AGlitchDrone::Tick(float Dt)
 		return;
 	}
 
-	if (Role == EDroneRole::Courier && Path.Num())
+	if (DroneRole == EDroneRole::Courier && Path.Num())
 	{
 		const FVector Target = Path[PathIndex];
 		const FVector To = Target - Loc;
@@ -111,11 +111,11 @@ void AGlitchDrone::Tick(float Dt)
 
 	// Circle-strafe the player at a role-dependent radius and height.
 	OrbitPhase += Dt * 0.5f;
-	const float Radius = Role == EDroneRole::Warden ? 1600.f : 900.f;
-	const float Height = Role == EDroneRole::Warden ? 900.f : 450.f;
+	const float Radius = DroneRole == EDroneRole::Warden ? 1600.f : 900.f;
+	const float Height = DroneRole == EDroneRole::Warden ? 900.f : 450.f;
 	const FVector Home = P + FVector(FMath::Cos(OrbitPhase) * Radius, FMath::Sin(OrbitPhase) * Radius, Height);
 	FVector Desired = Dist < 8000.f ? (Home - Loc) * 1.6f : FVector::ZeroVector;
-	Desired = Desired.GetClampedToMaxSize(Role == EDroneRole::Warden ? 1400.f : 1800.f);
+	Desired = Desired.GetClampedToMaxSize(DroneRole == EDroneRole::Warden ? 1400.f : 1800.f);
 
 	SetActorLocation(Loc + (Desired + KnockVelocity) * Dt, true);
 	KnockVelocity *= FMath::Max(0.f, 1.f - 2.5f * Dt);
@@ -124,9 +124,9 @@ void AGlitchDrone::Tick(float Dt)
 	FireTimer -= Dt;
 	if (Dist < 5500.f && FireTimer <= 0.f)
 	{
-		FireTimer = Role == EDroneRole::Warden ? FMath::FRandRange(0.6f, 1.2f) : FMath::FRandRange(2.f, 3.5f);
+		FireTimer = DroneRole == EDroneRole::Warden ? FMath::FRandRange(0.6f, 1.2f) : FMath::FRandRange(2.f, 3.5f);
 		Fire();
-		if (Role == EDroneRole::Warden)
+		if (DroneRole == EDroneRole::Warden)
 		{
 			FTimerHandle H;
 			GetWorldTimerManager().SetTimer(H, this, &AGlitchDrone::Fire, 0.15f, false);

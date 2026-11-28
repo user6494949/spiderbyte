@@ -45,7 +45,7 @@ void ADroneBolt::BeginPlay()
 	Collision->OnComponentBeginOverlap.AddDynamic(this, &ADroneBolt::OnOverlap);
 	if (AGlitchDrone* Shooter = Cast<AGlitchDrone>(GetOwner()))
 	{
-		if (Shooter->Role == EDroneRole::Warden) { Damage = 12.f; Projectile->Velocity *= 1.25f; }
+		if (Shooter->DroneRole == EDroneRole::Warden) { Damage = 12.f; Projectile->Velocity *= 1.25f; }
 	}
 }
 

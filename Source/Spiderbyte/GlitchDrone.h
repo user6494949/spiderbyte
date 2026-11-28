@@ -38,7 +38,7 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly) TObjectPtr<UStaticMeshComponent> Rotor;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly) TObjectPtr<UPointLightComponent> Eye;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Drone") EDroneRole Role = EDroneRole::Grunt;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Drone") EDroneRole DroneRole = EDroneRole::Grunt;
 	UPROPERTY(BlueprintReadOnly, Category = "Drone") float Health = 3.f;
 	UPROPERTY(BlueprintReadOnly, Category = "Drone") float MaxHealth = 3.f;
 	UPROPERTY(EditAnywhere, Category = "Drone") TSubclassOf<ADroneBolt> BoltClass;

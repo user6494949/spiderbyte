@@ -85,14 +85,14 @@ FVector AMissionDirector::FindRooftopNear(const FVector& Around, float MinDist, 
 	return Best;
 }
 
-AGlitchDrone* AMissionDirector::SpawnDrone(const FVector& At, uint8 Role, const TArray<FVector>& Path)
+AGlitchDrone* AMissionDirector::SpawnDrone(const FVector& At, uint8 InRole, const TArray<FVector>& Path)
 {
 	FActorSpawnParameters P;
 	P.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
 	AGlitchDrone* D = GetWorld()->SpawnActor<AGlitchDrone>(AGlitchDrone::StaticClass(), At, FRotator::ZeroRotator, P);
 	if (D)
 	{
-		D->Configure(static_cast<EDroneRole>(Role), Path);
+		D->Configure(static_cast<EDroneRole>(InRole), Path);
 		Tracked.Add(D);
 	}
 	return D;

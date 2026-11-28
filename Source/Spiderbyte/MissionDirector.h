@@ -66,7 +66,7 @@ private:
 	void SetStage(EMissionStage NewStage);
 	bool FindTagged(FName Tag, FVector& Out) const;
 	FVector FindRooftopNear(const FVector& Around, float MinDist, float MaxDist) const;
-	AGlitchDrone* SpawnDrone(const FVector& At, uint8 Role, const TArray<FVector>& Path = TArray<FVector>());
+	AGlitchDrone* SpawnDrone(const FVector& At, uint8 InRole, const TArray<FVector>& Path = TArray<FVector>());
 	int32 AliveCount() const;
 	void StartCourier();
 
