@@ -102,6 +102,20 @@ for o in (bpy.data.objects if CFG.get("darken_hair") else []):
                             to = link.to_socket; m.node_tree.links.remove(link)
                             m.node_tree.links.new(n.outputs["Color"], mix.inputs[6]); m.node_tree.links.new(mix.outputs[2], to)
 
+# optional haircut: trim the pack hairstyle to medium length (delete strands below a height, keep the fringe)
+if CFG.get("trim"):
+    import bmesh as _bm
+    dg = bpy.context.evaluated_depsgraph_get(); ev = basemesh.evaluated_get(dg); me = ev.to_mesh()
+    _top = max((basemesh.matrix_world @ v.co).z for v in me.vertices); ev.to_mesh_clear()
+    for o in list(bpy.data.objects):
+        if CFG.get("hair", "") in o.name and o.type == "MESH":
+            for md in list(o.modifiers):
+                if md.type in ("MASK",): continue
+            bm = _bm.new(); bm.from_mesh(o.data)
+            cut_back = _top - CFG["trim"]; cut_front = _top - CFG.get("trim_front", 0.1)
+            kill = [v for v in bm.verts if (o.matrix_world @ v.co).z < (cut_front if (o.matrix_world @ v.co).y < -0.04 else cut_back)]
+            _bm.ops.delete(bm, geom=kill, context="VERTS"); bm.to_mesh(o.data); bm.free(); o.data.update()
+            print("TRIMMED", o.name, len(kill), "verts")
 HAIR_TINT = CFG.get("hair_tint", [0.2, 0.125, 0.08])
 for o in bpy.data.objects:
     if any(k in o.name.lower() for k in ("short0", "afro", "hair", "bob", "long0")):
@@ -123,6 +137,69 @@ for o in bpy.data.objects:
                     print("EYES: dark brown / hazel")
 # save an MPFB character file the user can load on their own Mac
 HumanService.serialize_to_json_file(basemesh, os.path.join(OUT, "Don.json"), save_clothes=True); print("SAVED Don.json")
+# ---- realistic curly hair: Blender's own hair tools (Generate, Curl, Clump, Frizz, Noise) ----
+if CFG.get("curly", True):
+    lib = bpy.utils.system_resource('DATAFILES') + '/assets/geometry_nodes/procedural_hair_node_assets.blend'
+    need = ['Generate Hair Curves', 'Curl Hair Curves', 'Frizz Hair Curves', 'Clump Hair Curves', 'Hair Curves Noise', 'Set Hair Curve Profile']
+    with bpy.data.libraries.load(lib) as (src, dst): dst.node_groups = [n for n in src.node_groups if n in need]
+    shell = next(o for o in bpy.data.objects if "short0" in o.name.lower() or "afro" in o.name.lower())
+    # hair base cap underneath the strands, dark so no scalp shows through
+    for slot in shell.material_slots:
+        m = slot.material
+        if m and "diffuseIntensity" in m.node_tree.nodes:
+            m.node_tree.nodes["diffuseIntensity"].inputs["Color1"].default_value = (0.06, 0.035, 0.022, 1)
+    vg = shell.vertex_groups.new(name="hairmask")
+    tz = max((shell.matrix_world @ v.co).z for v in shell.data.vertices)
+    for v in shell.data.vertices:
+        w = shell.matrix_world @ v.co; wt = 1.0
+        if w.z < tz - CFG.get("mask_front_z", 0.075) and w.y < -0.03: wt = 0.0      # forehead/face area
+        elif w.z < tz - 0.13: wt = 0.35                                              # lower sides and back: shorter, sparser
+        vg.add([v.index], wt, "REPLACE")
+    scene = bpy.context.scene
+    cdata = bpy.data.hair_curves.new("Don_CurlyHair")
+    hair = bpy.data.objects.new("Don_CurlyHair", cdata); scene.collection.objects.link(hair)
+    cdata.surface = shell
+    if shell.data.uv_layers: cdata.surface_uv_map = shell.data.uv_layers[0].name
+    def add(name, **vals):
+        ng = bpy.data.node_groups[name]; m = hair.modifiers.new(name, "NODES"); m.node_group = ng
+        for it in ng.interface.items_tree:
+            if getattr(it, "in_out", None) == "INPUT" and it.name in vals:
+                v = vals[it.name]
+                if it.socket_type == "NodeSocketGeometry": continue
+                try: m[it.identifier] = v
+                except Exception as e: print("cannot set", name, it.name, e)
+        return m
+    hm = bpy.data.materials.new("DonHair")
+    add('Generate Hair Curves', Surface=shell, **{"Hair Material": hm, "Hair Length": CFG.get("hair_len", 0.085), "Control Points": 20,
+        "Density": CFG.get("hair_density", 45000.0), "Seed": 7})
+    gmod = hair.modifiers["Generate Hair Curves"]
+    for it in gmod.node_group.interface.items_tree:
+        if getattr(it, "in_out", None) == "INPUT" and it.name == "Density Mask":
+            gmod[it.identifier + "_use_attribute"] = True; gmod[it.identifier + "_attribute_name"] = "hairmask"
+    # gravity + comb: bend strands down and a little forward along their length (Blender geometry nodes)
+    gv = bpy.data.node_groups.new("DonHairGravity", "GeometryNodeTree")
+    gv.interface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
+    gv.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
+    gi = gv.nodes.new("NodeGroupInput"); go = gv.nodes.new("NodeGroupOutput"); sp = gv.nodes.new("GeometryNodeSetPosition")
+    par = gv.nodes.new("GeometryNodeSplineParameter"); pw = gv.nodes.new("ShaderNodeMath"); pw.operation = "POWER"; pw.inputs[1].default_value = 1.6
+    vec = gv.nodes.new("ShaderNodeVectorMath"); vec.operation = "SCALE"; vec.inputs[0].default_value = CFG.get("gravity", (0.0, -0.018, -0.04))
+    gv.links.new(par.outputs["Factor"], pw.inputs[0]); gv.links.new(pw.outputs[0], vec.inputs["Scale"])
+    gv.links.new(gi.outputs[0], sp.inputs["Geometry"]); gv.links.new(vec.outputs[0], sp.inputs["Offset"]); gv.links.new(sp.outputs[0], go.inputs[0])
+    gm = hair.modifiers.new("Gravity", "NODES"); gm.node_group = gv
+    add('Curl Hair Curves', **{"Existing Guide Map": False, "Guide Distance": CFG.get("curl_gd", 0.004), "Curl Start": 0.1, "Radius": CFG.get("curl_r", 0.013),
+        "Frequency": CFG.get("curl_f", 2.4), "Random Offset": 1.0, "Factor End": 1.25, "Subdivision": 2})
+    add('Clump Hair Curves', **{"Existing Guide Map": False, "Guide Distance": CFG.get("clump_d", 0.006), "Factor": CFG.get("clump", 0.25), "Shape": 0.6, "Tip Spread": 0.006})
+    add('Frizz Hair Curves', Distance=CFG.get("frizz", 0.0008), **{"Cumulative Offset": False})
+    add('Hair Curves Noise', Distance=CFG.get("noise", 0.016), Scale=3.0, **{"Cumulative Offset": False})
+    add('Set Hair Curve Profile', Radius=0.0002)
+    hm.use_nodes = True; hn = hm.node_tree.nodes; hn.clear()
+    hb = hn.new("ShaderNodeBsdfHairPrincipled"); ho = hn.new("ShaderNodeOutputMaterial"); hm.node_tree.links.new(hb.outputs[0], ho.inputs["Surface"])
+    hb.parametrization = "MELANIN"
+    hb.inputs["Melanin"].default_value = CFG.get("melanin", 0.93); hb.inputs["Melanin Redness"].default_value = 0.3
+    hb.inputs["Roughness"].default_value = 0.45; hb.inputs["Random Color"].default_value = 0.2; hb.inputs["Random Roughness"].default_value = 0.2
+    cdata.materials.append(hm)
+    # the modifier set-material input (if any) is not needed: the curves object carries the material
+    print("CURLY HAIR built with Blender hair nodes")
 # ---- lighting + world ----
 scene = bpy.context.scene
 world = bpy.data.worlds.new("World"); scene.world = world; world.use_nodes = True
@@ -134,14 +211,14 @@ def area(name, loc, energy, size, color=(1, 1, 1)):
     d = bpy.data.lights.new(name, "AREA"); d.energy = energy; d.size = size; d.color = color
     o = bpy.data.objects.new(name, d); scene.collection.objects.link(o); o.location = loc
     o.rotation_euler = (Vector((0, 0, 1.5)) - Vector(loc)).to_track_quat("-Z", "Y").to_euler(); return o
-area("Key", (-1.2, -1.6, 2.0), 75, 1.2, (1, .93, .86))
+area("Key", (-1.2, -1.6, 2.0), 75, 1.2, (1, .88, .78))
 area("Fill", (1.4, -1.3, 1.6), 22, 1.6, (.88, .92, 1))
 area("Rim", (0.4, 1.6, 2.1), 60, 0.8, (1, .86, .72))
 
 # ---- camera + render ----
 cam_d = bpy.data.cameras.new("Cam"); cam = bpy.data.objects.new("Cam", cam_d); scene.collection.objects.link(cam); scene.camera = cam
 scene.render.engine = "CYCLES"; scene.cycles.device = "CPU"; scene.cycles.samples = CFG.get("samples", 96); scene.cycles.use_denoising = True; scene.cycles.transparent_max_bounces = 128; scene.cycles.max_bounces = 16
-scene.view_settings.view_transform = "AgX"; scene.view_settings.look = "AgX - Medium High Contrast"; scene.view_settings.exposure = CFG.get("exposure", -0.9)
+scene.view_settings.view_transform = "AgX"; scene.view_settings.look = "AgX - Medium High Contrast"; scene.view_settings.exposure = CFG.get("exposure", -1.05)
 # find the head height from the mesh
 dg = bpy.context.evaluated_depsgraph_get(); ev = basemesh.evaluated_get(dg); me = ev.to_mesh()
 pts = [basemesh.matrix_world @ v.co for v in me.vertices]; ev.to_mesh_clear()

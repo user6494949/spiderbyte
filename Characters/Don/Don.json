@@ -19,7 +19,7 @@
             ],
             "Fac": 1.0
         },
-        "8261cde8-7ce2-47f3-a7a2-edf459c50887": {
+        "55b3b52a-379e-426d-b320-562ed57202b3": {
             "Color1": [
                 1.0,
                 1.0,
@@ -49,11 +49,11 @@
             ],
             "Fac": 1.0
         },
-        "be449715-fd7d-49d1-bca1-7fdd4264bc2d": {
+        "9234f5ca-2662-4d3a-a387-67989f6f5972": {
             "Color1": [
-                0.5,
-                0.5,
-                0.5,
+                1.0,
+                1.0,
+                1.0,
                 1.0
             ],
             "Color2": [
@@ -64,11 +64,11 @@
             ],
             "Fac": 1.0
         },
-        "c104cd4a-1edc-43f9-8b94-f63345a44638": {
+        "be449715-fd7d-49d1-bca1-7fdd4264bc2d": {
             "Color1": [
-                0.20000000298023224,
-                0.125,
-                0.07999999821186066,
+                0.5,
+                0.5,
+                0.5,
                 1.0
             ],
             "Color2": [
@@ -96,7 +96,7 @@
         }
     },
     "expressions": [],
-    "eyebrows": "eyebrow010/eyebrow010.mhclo",
+    "eyebrows": "eyebrow009/eyebrow009.mhclo",
     "eyelashes": "eyelashes01/eyelashes01.mhclo",
     "eyes": "high-poly/high-poly.mhclo",
     "eyes_material_settings": {
@@ -154,10 +154,10 @@
         "PupilSize": 0.30000001192092896
     },
     "eyes_material_type": "PROCEDURAL_EYES",
-    "hair": "short02/short02.mhclo",
+    "hair": "punkduck_alpha7_curly/punkduck_alpha7_curly.mhclo",
     "makeup": [],
     "phenotype": {
-        "age": 0.2770000100135803,
+        "age": 0.3400000035762787,
         "cupsize": 0.5,
         "firmness": 0.5,
         "gender": 1.0,
@@ -202,44 +202,44 @@
     "skin_mhmat": "young_caucasian_male/young_caucasian_male.mhmat",
     "targets": [
         {
-            "target": "head-round",
-            "value": 0.3499999940395355
-        },
-        {
             "target": "head-oval",
-            "value": 0.25
-        },
-        {
-            "target": "head-fat-incr",
-            "value": 0.11999999731779099
-        },
-        {
-            "target": "l-cheek-volume-incr",
-            "value": 0.3499999940395355
-        },
-        {
-            "target": "r-cheek-volume-incr",
-            "value": 0.3499999940395355
-        },
-        {
-            "target": "l-cheek-bones-decr",
-            "value": 0.25
-        },
-        {
-            "target": "r-cheek-bones-decr",
-            "value": 0.25
-        },
-        {
-            "target": "chin-bones-decr",
             "value": 0.30000001192092896
         },
         {
-            "target": "chin-prominent-decr",
+            "target": "head-fat-decr",
             "value": 0.15000000596046448
         },
         {
-            "target": "chin-width-decr",
+            "target": "head-square",
+            "value": 0.20000000298023224
+        },
+        {
+            "target": "l-cheek-volume-decr",
             "value": 0.05000000074505806
+        },
+        {
+            "target": "r-cheek-volume-decr",
+            "value": 0.05000000074505806
+        },
+        {
+            "target": "l-cheek-bones-incr",
+            "value": 0.20000000298023224
+        },
+        {
+            "target": "r-cheek-bones-incr",
+            "value": 0.20000000298023224
+        },
+        {
+            "target": "chin-bones-incr",
+            "value": 0.44999998807907104
+        },
+        {
+            "target": "chin-prominent-incr",
+            "value": 0.15000000596046448
+        },
+        {
+            "target": "chin-width-incr",
+            "value": 0.11999999731779099
         },
         {
             "target": "l-eye-trans-out",
@@ -259,11 +259,11 @@
         },
         {
             "target": "l-eye-height2-decr",
-            "value": 0.05000000074505806
+            "value": 0.15000000596046448
         },
         {
             "target": "r-eye-height2-decr",
-            "value": 0.05000000074505806
+            "value": 0.15000000596046448
         },
         {
             "target": "eyebrows-angle-up",
@@ -303,7 +303,7 @@
         },
         {
             "target": "mouth-upperlip-middle-up",
-            "value": 0.3799999952316284
+            "value": 0.44999998807907104
         },
         {
             "target": "mouth-laugh-lines-out",
@@ -315,7 +315,7 @@
         },
         {
             "target": "mouth-scale-horiz-incr",
-            "value": 0.07999999821186066
+            "value": 0.11999999731779099
         },
         {
             "target": "l-cheek-trans-up",
@@ -324,6 +324,10 @@
         {
             "target": "r-cheek-trans-up",
             "value": 0.11999999731779099
+        },
+        {
+            "target": "chin-height-incr",
+            "value": 0.07999999821186066
         }
     ],
     "teeth": "teeth_base/teeth_base.mhclo",
