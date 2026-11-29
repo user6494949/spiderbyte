@@ -5,10 +5,11 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
-import { buildCity, HALF } from './city2.js';
+import { buildCity, HALF, N } from './city2.js';
 import { loadAll, LIB, makeDon, cloneChar, prepStatic } from './loader.js';
 import { Poses } from './anim.js';
 import { createCinema } from './cinema.js';
+import { createChase } from './chase.js';
 import { createAudio } from './audio.js';
 import { createStory, CHAPTER } from './story.js';
 import { createPhone } from './phone.js';
@@ -74,6 +75,8 @@ document.body.classList.add('loaded');
 const city = buildCity(scene, Q);
 const don = makeDon(); scene.add(don.root);
 const cinema = createCinema({ scene, camera, bokeh: Q.bloom ? bokeh : null });
+const chase = createChase({ scene, cloneChar, city, toast: t => toast(t), audio: { get fx() { return audio.fx; } }, burst: (p, c, n, sz) => burst(p, c, n, sz) });
+let chaseInfo = null;
 const audio = createAudio(settings);
 
 // rope (byte-line)
@@ -133,7 +136,8 @@ cv.addEventListener('mousedown', e => {
 });
 addEventListener('mouseup', e => { if (e.button === 0) act.atk = false; if (e.button === 2) act.swing = false; });
 document.addEventListener('pointerlockchange', () => locked = document.pointerLockElement === cv);
-addEventListener('mousemove', e => {
+let lookT = 0;   // seconds since the player last moved the camera
+addEventListener('mousemove', e => { if (Math.abs(e.movementX) + Math.abs(e.movementY) > 1) lookT = 0;
   if (!(state === 'play' || state === 'photo')) return;
   if (locked || e.buttons) { yaw -= e.movementX * .0024; pitch = clamp(pitch - e.movementY * .0021 * (settings.invertY ? -1 : 1), -1.25, 1.0); }
 });
@@ -172,22 +176,49 @@ function raycast(o, d, maxT) {
   for (const b of city.near(o.x + d.x * maxT / 2, o.z + d.z * maxT / 2, maxT / 2 + 10)) { const h = rayBox(o, d, b, maxT); if (h && (!best || h.t < best.t)) { best = h; best.b = b; } }
   return best;
 }
+// Anchor choice: sample real building edges ahead (blend of camera and travel direction), alternate hands
+// left/right, and keep the arc high. If nothing usable is in reach, the suit fires a 'sky line' so a held
+// swing never just drops you. Returns { a, side }.
+let lastSide = 1;
 function findAnchor() {
-  const f = camFwd(true), hv = V(P.vel.x, 0, P.vel.z); if (hv.length() > 4) f.lerp(hv.normalize(), .35).normalize();
-  const want = P.pos.clone().addScaledVector(f, 22).add(V(0, clamp(P.pos.y * .4 + 20, 20, 38), 0));
-  let best = null, bd = 1e9;
-  for (const b of city.near(P.pos.x, P.pos.z, 85)) {
-    if (b.h < P.pos.y + 7) continue;
-    const q = V(clamp(want.x, b.minX, b.maxX), clamp(want.y, 0, b.h), clamp(want.z, b.minZ, b.maxZ));
-    if (q.x > b.minX && q.x < b.maxX && q.z > b.minZ && q.z < b.maxZ) { // inside: snap to the face nearest Don
-      const opts = [[Math.abs(P.pos.x - b.minX), 'x', b.minX], [Math.abs(P.pos.x - b.maxX), 'x', b.maxX], [Math.abs(P.pos.z - b.minZ), 'z', b.minZ], [Math.abs(P.pos.z - b.maxZ), 'z', b.maxZ]].sort((a, c) => a[0] - c[0]);
-      q[opts[0][1]] = opts[0][2];
+  const f = camFwd(true), hv = V(P.vel.x, 0, P.vel.z), hs = hv.length();
+  if (hs > 4) f.lerp(hv.normalize(), clamp(hs / 40, .2, .6)).normalize();
+  const side = V(f.z, 0, -f.x), want = -lastSide;
+  const ideal = P.pos.clone().addScaledVector(f, 26 + Math.min(14, hs * .3)).addScaledVector(side, want * 7).add(V(0, clamp(18 + hs * .15, 16, 30), 0));
+  let best = null, bs = 1e9;
+  for (const b of city.near(P.pos.x, P.pos.z, 90)) {
+    if (b.h < P.pos.y + 8) continue;
+    // candidate: the point on this building's top edge ring closest to the ideal spot, at roof height or ideal height
+    const y = Math.min(b.h, ideal.y + 6);
+    const q = V(clamp(ideal.x, b.minX, b.maxX), y, clamp(ideal.z, b.minZ, b.maxZ));
+    if (q.x > b.minX && q.x < b.maxX && q.z > b.minZ && q.z < b.maxZ) {
+      const o = [[q.x - b.minX, 'x', b.minX], [b.maxX - q.x, 'x', b.maxX], [q.z - b.minZ, 'z', b.minZ], [b.maxZ - q.z, 'z', b.maxZ]].sort((a, c) => a[0] - c[0]);
+      q[o[0][1]] = o[0][2];
     }
-    if (q.y < P.pos.y + 6) continue;
-    const dp = q.distanceTo(P.pos); if (dp > 85 || dp < 9) continue;
-    const s = q.distanceTo(want); if (s < bd) { bd = s; best = q; }
+    const to = q.clone().sub(P.pos), d = to.length(); if (d < 10 || d > 90 || q.y < P.pos.y + 7) continue;
+    const flat = to.clone().setY(0), fwd = flat.dot(f), lat = Math.abs(flat.dot(side)); if (fwd < 8 || lat > fwd * .7) continue;   // only lines ahead, within ~35 degrees
+    const sd = Math.sign(to.dot(side)) || 1;
+    const score = q.distanceTo(ideal) + lat * 1.2 + (sd === want ? 0 : 5);
+    if (score < bs) { bs = score; best = { a: q, side: sd }; }
   }
+  if (!best && P.pos.y > 3) best = { a: ideal.clone().add(V(0, 4, 0)), side: want, sky: true };
+  if (best) lastSide = best.side;
   return best;
+}
+function attachSwing(an) {
+  const L = an.a.distanceTo(P.pos);
+  const d0 = V(P.vel.x, 0, P.vel.z); if (d0.length() < 3) d0.copy(an.a).sub(P.pos).setY(0);
+  P.swing = { a: an.a, len: Math.max(9, Math.min(L * .95, an.a.y - 6)), t: 0, side: an.side, dir0: d0.normalize() };
+  audio.fx.thwip(); P.wall = null;
+}
+function releaseSwing() {
+  const s = P.swing, sp = P.vel.length(), dir = P.vel.clone().normalize();
+  // release on the upswing, past the anchor, for a bigger launch
+  const past = P.pos.clone().sub(s.a).setY(0).dot(V(P.vel.x, 0, P.vel.z).normalize()) > 0;
+  const good = P.vel.y > 2 && past;
+  P.vel.addScaledVector(dir, Math.min(good ? 11 : 6, sp * (good ? .24 : .14)));
+  P.vel.y += good ? 9 : 5; P.swing = null; P.flip = good ? 1 : (Math.random() < .25 ? 1 : 0);
+  if (good) { P.perfectT = .6; $('speedlines') && $('speedlines').classList.add('boost'); setTimeout(() => $('speedlines') && $('speedlines').classList.remove('boost'), 350); }
 }
 
 // ---------------- drones ----------------
@@ -254,7 +285,7 @@ function targetDrone(range, minFacing) {
   return best;
 }
 function canTakedown(d) { return d.alive && !d.courier && !d.warden && d.state !== 'alert' && d.pos.distanceTo(P.pos) < 6.5; }
-function strike() {
+function strike() { if (chase.active && chase.tackle(P.pos)) return;
   if (P.atkCD > 0) return; P.atkCD = .26;
   const td = drones.find(canTakedown);
   if (td) { // silent takedown
@@ -277,7 +308,7 @@ function hit(d) {
   if (d.hp <= 0) { removeDrone(d, true); P.focus = Math.min(100, P.focus + 12); }
   $('combo').textContent = `×${P.combo}`; $('combo').classList.add('on');
 }
-function webShot() { const t = targetDrone(38, .3); if (!t) return; t.stun = t.warden ? 1.2 : 3.5; burst(t.pos, 0xffffff, 10); audio.fx.stun(); P.focus = Math.min(100, P.focus + 4); }
+function webShot() { if (chase.active && chase.webHit(P.pos)) return; const t = targetDrone(38, .3); if (!t) return; t.stun = t.warden ? 1.2 : 3.5; burst(t.pos, 0xffffff, 10); audio.fx.stun(); P.focus = Math.min(100, P.focus + 4); }
 
 // ---------------- story API ----------------
 let gameTime = 0, hours = 18.6, weather = 'clear', wet = 0, fogAmt = 0, cutMode = null, missionMarker = null, slowmo = 0, hitstop = 0, shake = 0, envDirty = true, lastEnvHours = -99;
@@ -287,6 +318,8 @@ const G = {
   setTime(h, w) { hours = h; if (w) weather = w; envDirty = true; },
   setObjective(t) { $('objText').textContent = t; $('obj').classList.toggle('empty', !t); jobs.current = t; },
   setMarker(v) { missionMarker = v; },
+  chase, get chaseInfo() { return chaseInfo; },
+  street: (i, j, lane = 0) => V(-HALF + i * (2 * HALF / N), 0, -HALF + j * (2 * HALF / N)),
   setMask(on) { don.setMask(on); },
   hint(t) { const h = $('hint'); h.textContent = t; h.classList.add('on'); clearTimeout(h._t); h._t = setTimeout(() => h.classList.remove('on'), 9000); },
   missionTime: () => gameTime,
@@ -353,7 +386,7 @@ async function playScene(name, lines, opts) {
     const ok = actor('okafor', Pp.clone().addScaledVector(f, 2.6), P.yaw + Math.PI, 'armsCrossed', { energy: .7 });
     def = { actors: { Don: donActor(), 'Ms. Okafor': ok }, establish: { path: [Pp.clone().add(V(-18, 14, -18)), Pp.clone().add(V(-6, 4, -5))], look: [Pp, Pp.clone().add(V(0, 1.2, 0)).addScaledVector(f, 1.3)], dur: 6, fov: 40 } };
   } else if (name === 'market') {
-    const ln = actor('lina', Pp.clone().addScaledVector(f, 2.2).addScaledVector(side, .6), P.yaw + Math.PI, 'hurt', { brow: .6 });
+    const ln = actor('lina', Pp.clone().addScaledVector(f, 2.2).addScaledVector(side, .6), P.yaw + Math.PI, 'idle', { smile: .45, brow: .2 });
     def = { actors: { Don: donActor(), Lina: ln } };
   } else if (name === 'key') {
     const d = donActor(); d.pose = 'holdItem'; def = { actors: { Don: d }, voiceShot: 'close', focus: 'Don',
@@ -452,9 +485,9 @@ function update(dt, t) {
     // ---- traversal input ----
     if (act.swing && !P.swing && !P.zip && !P.lunge) {
       if (P.ground) { P.vel.y = 10; P.ground = false; }
-      if (!P.ground) { const a = findAnchor(); if (a) { P.swing = { a, len: Math.max(8, Math.min(a.distanceTo(P.pos) * .93, a.y - 7)) }; /* keep the arc bottom above the street */ audio.fx.thwip(); P.wall = null; } }
+      if (!P.ground) { const an = findAnchor(); if (an) attachSwing(an); }
     }
-    if (!act.swing && P.swing) { const s = P.vel.length(); P.vel.addScaledVector(P.vel.clone().normalize(), Math.min(7, s * .16)); P.vel.y += 6; P.swing = null; P.flip = Math.random() < .3 ? 1 : 0; }
+    if (!act.swing && P.swing) releaseSwing();
     if (press('zip') && !hold) {
       const o = P.pos.clone().add(V(0, 1.5, 0)), d = camFwd(false), h = raycast(o, d, 95);
       if (h) { const p = o.clone().addScaledVector(d, h.t);
@@ -478,14 +511,28 @@ function update(dt, t) {
     else if (P.touch && iz > .3 && P.wallCD <= 0 && !P.swing && wish.dot(P.touch) < -.3) { const n = P.touch; P.ground = false; P.wall = n; const along = wish.clone().addScaledVector(n, -wish.dot(n)); P.vel.set(along.x * 7 - n.x * 2, 15, along.z * 7 - n.z * 2); }
     else if (P.ground) { const run = 13 + (P.runT > 1.2 ? 6 : 0), tgt = wish.clone().multiplyScalar(run); P.vel.x += (tgt.x - P.vel.x) * Math.min(1, dt * 10); P.vel.z += (tgt.z - P.vel.z) * Math.min(1, dt * 10); P.runT = wish.length() > .3 ? (P.runT || 0) + dt : 0; }
     else if (P.wall && iz > .3 && !P.swing && P.wallCD <= 0) { const n = P.wall, along = wish.clone().addScaledVector(n, -wish.dot(n)); P.vel.set(along.x * 7 - n.x * 2, 15, along.z * 7 - n.z * 2); }
-    else { P.vel.y -= 30 * dt; P.vel.addScaledVector(wish, (P.swing ? 15 : 10) * dt); if (P.swing) P.vel.addScaledVector(f, 6 * dt); P.vel.multiplyScalar(1 - .06 * dt); }
+    else {
+      P.vel.y -= (P.swing ? 34 : 30) * dt;
+      if (P.swing) {
+        // steer: turn the horizontal velocity toward where the camera looks, keep speed
+        const hv = V(P.vel.x, 0, P.vel.z), hs = hv.length();
+        if (hs > 2 && hv.dot(P.swing.dir0) > 0) { const steer = f.clone().addScaledVector(r, ix * .8).normalize(); const cur = hv.clone().normalize(); const ang = Math.atan2(cur.x * steer.z - cur.z * steer.x, cur.dot(steer));
+          const turn = clamp(ang, -2.2 * dt, 2.2 * dt); const c = Math.cos(turn), sn = Math.sin(turn); P.vel.x = cur.x * c - cur.z * sn; P.vel.z = cur.x * sn + cur.z * c; P.vel.x *= hs; P.vel.z *= hs; }
+        // pump: a little push along the swing on the downswing when holding forward
+        if (iz > .2 && P.vel.y < 0) P.vel.addScaledVector(V(P.vel.x, 0, P.vel.z).normalize(), 9 * dt);
+      } else { P.vel.addScaledVector(wish, 10 * dt); }
+      P.vel.multiplyScalar(1 - .05 * dt);
+    }
     P.pos.addScaledVector(P.vel, dt);
-    if (P.swing) { const s = P.swing, d = P.pos.clone().sub(s.a), L = d.length(); s.len = Math.max(9, s.len - 2.2 * dt);
-      if (L > s.len) { d.divideScalar(L); P.pos.copy(s.a).addScaledVector(d, s.len); const rad = P.vel.dot(d); if (rad > 0) P.vel.addScaledVector(d, -rad); }
-      if (P.pos.y > s.a.y - 1.5) { P.swing = null; P.vel.y += 4; }
-      const sp = P.vel.length(); if (sp > 72) P.vel.multiplyScalar(72 / sp); }
+    if (P.swing) { const s = P.swing, d = P.pos.clone().sub(s.a), L = d.length(); s.t += dt; s.len = Math.max(9, s.len - 1.6 * dt);
+      if (L > s.len) { d.divideScalar(L); const over = L - s.len; P.pos.addScaledVector(d, -over * (s.t < .12 ? .35 : .85)); const rad = P.vel.dot(d); if (rad > 0) P.vel.addScaledVector(d, -rad * (s.t < .12 ? .6 : 1)); }
+      if (P.pos.y < 4 && P.vel.y < 0) P.vel.y *= .6;                                  // never scrape the street
+      // let go once the arc has carried Don past the anchor and he's rising (or the line is spent): chain to the next
+      const past = P.pos.clone().sub(s.a).setY(0).dot(s.dir0);
+      if (P.pos.y > s.a.y - 2 || (past > 3 && P.vel.y > 0 && s.t > .5) || s.t > 2.4 || (P.vel.dot(s.dir0) < -2 && s.t > .4)) releaseSwing();
+      const sp = P.vel.length(); if (sp > 46) P.vel.multiplyScalar(46 / sp); }
     // auto-chain: holding swing grabs the next line on the way down
-    if (!P.swing && act.swing && !P.ground && P.vel.y < -3 && !P.zip && !P.lunge) { const a = findAnchor(); if (a) { P.swing = { a, len: Math.max(8, Math.min(a.distanceTo(P.pos) * .93, a.y - 7)) }; /* keep the arc bottom above the street */ audio.fx.thwip(); } }
+    if (!P.swing && act.swing && !P.ground && P.vel.y < -1.5 && !P.zip && !P.lunge) { const an = findAnchor(); if (an) attachSwing(an); }
     collide();
     const lim = HALF + 40; P.pos.x = clamp(P.pos.x, -lim - 60, lim); P.pos.z = clamp(P.pos.z, -lim, lim);
     if (P.pos.x > HALF + 6 && P.pos.y < .5) { P.pos.copy(P.safe); P.vel.set(0, 0, 0); toast('Too wet. Back to the rooftops.'); }
@@ -495,6 +542,7 @@ function update(dt, t) {
   P.still = P.ground && hsp < .5 ? P.still + dt : 0; P.perched = P.still > .4 && P.pos.y > 14;
   if (P.ground && P.pos.y > 5) P.safe.copy(P.pos);
 
+  chaseInfo = chase.update(dt, t, P.pos);
   // ---- drones ----
   sense = Math.max(0, sense - dt * 3);
   let tdPrompt = false;
@@ -556,7 +604,7 @@ function update(dt, t) {
   const mode = cutMode ? 'ground' : P.lunge ? 'lunge' : P.zip ? 'zip' : P.swing ? 'swing' : P.wall && !P.ground ? 'wall' : P.ground ? 'ground' : 'air';
   if (!cinema.active) animatePlayer(mode, hsp, dt, t);
   rope.visible = !!(P.swing || P.zip);
-  if (rope.visible) { const hand = V(); don.hand.getWorldPosition(hand); placeRope(hand, P.swing ? P.swing.a : P.zip); }
+  if (rope.visible) { const hand = V(); ((P.swing && don.rig.b.hand_l && P.swing.a.clone().sub(P.pos).applyAxisAngle(V(0, 1, 0), -P.yaw).x > .08 * P.swing.a.distanceTo(P.pos)) ? don.rig.b.hand_l : don.hand).getWorldPosition(hand); placeRope(hand, P.swing ? P.swing.a : P.zip); }
   audio.setLoops(P.vel.length(), wet > .3, P.pos.y < 30);
 }
 let hold = null, sense = 0, gait = 0;
@@ -594,6 +642,11 @@ function collide() {
 const camPos = V(); let titleT = 0;
 function updateCamera(dt) {
   if (cinema.active) return;
+  // auto-follow: when the player isn't steering the camera, drift it behind Don's travel while swinging/running fast
+  lookT += dt;
+  if (state === 'play' && !cutMode && lookT > .8 && (P.swing || (!P.ground && P.vel.length() > 14) || (P.ground && Math.hypot(P.vel.x, P.vel.z) > 10))) {
+    const hv = Math.hypot(P.vel.x, P.vel.z); if (hv > 6) { const target = Math.atan2(-P.vel.x, -P.vel.z); yaw = lerpAng(yaw, target, Math.min(1, dt * 1.2)); pitch += (-.16 - pitch) * Math.min(1, dt * .8); }
+  }
   if (state === 'title' || cutMode === 'ledge') {
     const head = V(); don.head.getWorldPosition(head);
     titleT += dt * .12; const a = .55 + Math.sin(titleT) * .3, dist = state === 'title' ? .95 : 2.8;
@@ -618,6 +671,13 @@ function updateCamera(dt) {
 // ---------------- HUD ----------------
 const proj = V();
 function hud() {
+  if (chase.active && chaseInfo) {
+    const d = Math.round(chaseInfo.dist), esc = Math.round(chaseInfo.frac * 100);
+    $('objText').textContent = `Catch the moped thief · ${d} m away · webs ${chaseInfo.hits}/3 · ${d < 28 ? 'IN RANGE — press Q' : 'get closer'}`;
+    $('obj').classList.remove('empty'); document.documentElement.style.setProperty('--esc', esc + '%');
+    document.body.classList.add('chasing');
+  } else document.body.classList.remove('chasing');
+  { const sp = P.vel.length(); document.documentElement.style.setProperty('--spd', clamp((sp - 24) / 30, 0, 1).toFixed(2)); }
   $('hpBar').style.width = P.hp + '%'; $('focusBar').style.width = P.focus + '%'; $('focusReady').classList.toggle('on', P.focus >= 100);
   $('sense').style.opacity = sense; $('clock').textContent = fmtTime(hours);
   $('stealth').classList.toggle('on', P.perched && drones.some(d => d.alive && d.state !== 'alert'));
@@ -683,4 +743,4 @@ $('roam').onclick = () => { $('end').classList.remove('on'); state = 'play'; };
 requestAnimationFrame(loop);
 // test hook: advance the simulation without rendering (used by automated playtests)
 const __step = (n = 60, dt = 1 / 60) => { for (let i = 0; i < n; i++) { const t = performance.now() / 1000 + i * dt; gameTime += dt; update(dt, t); Object.assign(prev, act); cinema.update(dt, t); updateCamera(dt); } };
-window.__sb = { step: __step, get marker() { return missionMarker; }, skipLine: () => skipLine && skipLine(), act, K, LIB, renderer, scene, cinema, cast, camera, don, P, drones, story, G, get state() { return state; }, set state(v) { state = v; }, phone, city, setHours: h => { hours = h; envDirty = true; } };
+window.__sb = { step: __step, setView: (y, p) => { yaw = y; if (p !== undefined) pitch = p; }, camF: () => camFwd(true), get marker() { return missionMarker; }, skipLine: () => skipLine && skipLine(), act, K, LIB, renderer, scene, cinema, cast, camera, don, P, drones, story, G, get state() { return state; }, set state(v) { state = v; }, phone, city, setHours: h => { hours = h; envDirty = true; } };

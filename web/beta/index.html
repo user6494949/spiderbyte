@@ -179,5 +179,14 @@ addEventListener('error',e=>show(e.message||'script error'));addEventListener('u
 <script type="module" src="main.js"></script>
 <div id="cineHint">ENTER next line · ESC skip scene</div>
 <style>#cineHint{position:fixed;right:18px;bottom:calc(11vh + 10px);z-index:9;font:600 12px/1 "Chakra Petch",system-ui;letter-spacing:.04em;color:#fff9;opacity:0;transition:opacity .4s;pointer-events:none}body.letterbox #cineHint{opacity:1}</style>
+<div id="speedlines"></div>
+<style>#speedlines{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:calc(var(--spd,0) * .55);
+background:repeating-conic-gradient(from 0deg at 50% 52%,rgba(255,255,255,.0) 0deg 3.2deg,rgba(220,245,255,.22) 3.4deg 3.6deg,rgba(255,255,255,0) 3.8deg 7deg);
+-webkit-mask:radial-gradient(circle at 50% 52%,transparent 34%,#000 78%);mask:radial-gradient(circle at 50% 52%,transparent 34%,#000 78%);transition:opacity .25s}
+#speedlines.boost{opacity:.8;transition:none}body.cine #speedlines,body.photo #speedlines{display:none}</style>
+<div id="chaseBar"><span>ESCAPE</span><i></i></div>
+<style>#chaseBar{position:fixed;left:50%;top:16px;transform:translateX(-50%);width:min(420px,70vw);height:22px;display:none;align-items:center;gap:10px;z-index:6;font:700 11px/1 "Chakra Petch",system-ui;color:#fff;letter-spacing:.08em}
+#chaseBar i{flex:1;height:6px;border-radius:3px;background:linear-gradient(90deg,#ff5a4e var(--esc,0%),rgba(255,255,255,.18) var(--esc,0%))}
+body.chasing #chaseBar{display:flex}</style>
 </body>
 </html>

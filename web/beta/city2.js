@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { LIB, prepStatic, cloneChar } from './loader.js';
 import { Poses } from './anim.js';
-export const BLOCK = 56, STREET = 20, N = 10, CELL = BLOCK + STREET, HALF = (N * CELL) / 2;
+export const BLOCK = 56, STREET = 20, N = 6, CELL = BLOCK + STREET, HALF = (N * CELL) / 2;
 const R = (a, b) => a + Math.random() * (b - a), pick = a => a[(Math.random() * a.length) | 0];
 
 // ---------- collision bands per building template (local space, rest at origin) ----------
@@ -101,7 +101,8 @@ export function buildCity(scene, Q) {
 
   // ---------- districts ----------
   const towers = ['glass_spire', 'deco_meridian', 'twist_lattice', 'slab_exchange', 'brutal_kestrel'].filter(k => LIB[k]);
-  const MARKET = [3, 6], LAB = [5, 3], PARK = [2, 4];
+  // small, dense New Harbor: Northside streets, the harbour on the east, the tower skyline along the south edge
+  const MARKET = [2, 3], LAB = [1, 1], PARK = [3, 5];
   let towerI = 0;
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
     const cx = -HALF + i * CELL + CELL / 2, cz = -HALF + j * CELL + CELL / 2, h = BLOCK / 2;
@@ -109,7 +110,8 @@ export function buildCity(scene, Q) {
     if (i === PARK[0] && j === PARK[1]) { const p = new THREE.Mesh(new THREE.BoxGeometry(BLOCK, .3, BLOCK), grass); p.position.set(cx, .2, cz); scene.add(p); landmarks.park = new THREE.Vector3(cx, 0, cz); continue; }
     if (i === LAB[0] && j === LAB[1]) { const r = place('okafor_lab', cx, cz, 0, 1, 'lab'); landmarks.lab = new THREE.Vector3(cx, r ? r.top : 12, cz); continue; }
     if (i === N - 1) { place('warehouse', cx, cz, 1, 1, 'warehouse'); continue; }
-    if (j >= 6) {           // Northside: terrace rows facing the streets, shops on corners, the odd council tower
+    if (j === 0 && towers.length) { place(towers[towerI++ % towers.length], cx, cz, (i + 2) % 4, R(.85, 1.1), 'glass'); continue; }
+    if (j >= 1) {           // Northside: terrace rows facing the streets, shops on corners, the odd council tower
       const ts = template('terrace'); const tw = ts ? ts.size.x : 21, td = ts ? ts.size.z : 12;
       for (const [quarter, ox, oz] of [[0, -tw / 2 - .5, h - td / 2], [0, tw / 2 + .5, h - td / 2], [2, -tw / 2 - .5, -h + td / 2], [2, tw / 2 + .5, -h + td / 2]]) place('terrace', cx + ox, cz + oz, quarter, 1, 'terrace');
       if ((i + j) % 3 === 0) place('council_tower', cx, cz, (i % 2) * 2, R(.85, 1.15), 'tower');

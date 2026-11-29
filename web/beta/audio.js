@@ -76,7 +76,7 @@ export function createAudio(settings) {
   const PROFILE = {
     Don: { pick: male, pitch: 1.35, rate: 1.12 }, Kieran: { pick: male, pitch: 1.45, rate: 1.22 }, Theo: { pick: male, pitch: 1.05, rate: 1.02 },
     'Ms. Okafor': { pick: female, pitch: .92, rate: .98 }, Mum: { pick: female, pitch: 1.05, rate: 1.05 }, Lina: { pick: female, pitch: 1.6, rate: 1.15 },
-    'The Voice': { pick: male, pitch: .55, rate: .86 }, Warden: { pick: male, pitch: .2, rate: .82 }, Dispatcher: { pick: female, pitch: .95, rate: 1.1 },
+    'The Voice': { pick: male, pitch: .55, rate: .86 }, Warden: { pick: male, pitch: .2, rate: .82 }, Dispatcher: { pick: female, pitch: .95, rate: 1.1 }, Thief: { pick: male, pitch: .8, rate: 1.25 },
   };
   function speak(who, text) {
     return new Promise(res => {

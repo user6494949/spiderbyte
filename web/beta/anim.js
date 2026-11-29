@@ -134,9 +134,12 @@ export const Poses = {
   swing(t, anchor, lean = 0) {
     const a = anchor ? anchor.clone().normalize() : V(.15, 1, .35).normalize();
     const kick = Math.sin(t * 2.2) * .25;
-    return { lean: -.1 + lean * .2, roll: -.15, headPitch: -.25, twist: .1,
-      armR: [a, a.clone().add(V(0, .05, .02)).normalize()], armL: [dirFromAngles(L, .5 + kick, .5), dirFromAngles(L, 1.6, .3)],
-      legL: [dirFromAngles(L, .9 + kick, .12), dirFromAngles(L, -.2 + kick, .12)], legR: [dirFromAngles(R, .25 - kick, .1), dirFromAngles(R, -.6 - kick, .1)], fistR: 1, fistL: .6 }; },
+    const left = a.x > .08;   // character left is +X: shoot with the hand on the anchor's side
+    const up = [a, a.clone().add(V(0, .05, .02)).normalize()];
+    return { lean: -.1 + lean * .2, roll: left ? .15 : -.15, headPitch: -.25, twist: left ? -.1 : .1,
+      armR: left ? [dirFromAngles(R, .5 + kick, .5), dirFromAngles(R, 1.6, .3)] : up, armL: left ? up : [dirFromAngles(L, .5 + kick, .5), dirFromAngles(L, 1.6, .3)],
+      fistL: left ? 1 : .6, fistR: left ? .6 : 1,
+      legL: [dirFromAngles(L, .9 + kick, .12), dirFromAngles(L, -.2 + kick, .12)], legR: [dirFromAngles(R, .25 - kick, .1), dirFromAngles(R, -.6 - kick, .1)] }; },
   wallrun(t) { const s = Math.sin(t * 12);
     return { lean: -.25, headPitch: -.5, legL: [dirFromAngles(L, 1.2 + s * .6, .2), dirFromAngles(L, .2 + s * .3, .2)], legR: [dirFromAngles(R, 1.2 - s * .6, .2), dirFromAngles(R, .2 - s * .3, .2)],
       armL: [dirFromAngles(L, 2.6 + s * .4, .4), dirFromAngles(L, 2.9 + s * .3, .3)], armR: [dirFromAngles(R, 2.6 - s * .4, .4), dirFromAngles(R, 2.9 - s * .3, .3)], fistL: .9, fistR: .9 }; },
